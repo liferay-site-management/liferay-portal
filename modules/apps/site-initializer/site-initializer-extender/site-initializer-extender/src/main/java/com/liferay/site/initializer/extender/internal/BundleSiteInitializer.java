@@ -17,12 +17,13 @@ import com.liferay.account.service.AccountGroupLocalService;
 import com.liferay.account.service.AccountGroupRelService;
 import com.liferay.account.service.AccountRoleLocalService;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.exception.SystemVocabularyException;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.link.constants.AssetLinkConstants;
 import com.liferay.asset.link.service.AssetLinkLocalService;
 import com.liferay.asset.list.model.AssetListEntry;
@@ -244,8 +245,6 @@ import com.liferay.wiki.model.WikiPage;
 
 import jakarta.servlet.ServletContext;
 
-import jakarta.ws.rs.BadRequestException;
-
 import java.io.InputStream;
 import java.io.Serializable;
 
@@ -292,6 +291,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		AssetEntryLocalService assetEntryLocalService,
 		AssetLinkLocalService assetLinkLocalService,
 		AssetListEntryLocalService assetListEntryLocalService,
+		AssetVocabularyLocalService assetVocabularyLocalService,
 		BlogPostingResource.Factory blogPostingResourceFactory,
 		CETManager cetManager,
 		ClientExtensionEntryLocalService clientExtensionEntryLocalService,
@@ -385,6 +385,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 		_assetEntryLocalService = assetEntryLocalService;
 		_assetLinkLocalService = assetLinkLocalService;
 		_assetListEntryLocalService = assetListEntryLocalService;
+		_assetVocabularyLocalService = assetVocabularyLocalService;
 		_blogPostingResourceFactory = blogPostingResourceFactory;
 		_cetManager = cetManager;
 		_clientExtensionEntryLocalService = clientExtensionEntryLocalService;
@@ -4439,22 +4440,28 @@ public class BundleSiteInitializer implements SiteInitializer {
 			if (Validator.isNotNull(
 					taxonomyVocabulary.getExternalReferenceCode())) {
 
-				try {
-					taxonomyVocabulary =
-						taxonomyVocabularyResource.
-							putSiteTaxonomyVocabularyByExternalReferenceCode(
-								groupId,
-								taxonomyVocabulary.getExternalReferenceCode(),
-								taxonomyVocabulary);
-				}
-				catch (BadRequestException | SystemVocabularyException
-							exception) {
+				AssetVocabulary existingAssetVocabulary =
+					_assetVocabularyLocalService.
+						fetchAssetVocabularyByExternalReferenceCode(
+							taxonomyVocabulary.getExternalReferenceCode(),
+							groupId);
+
+				if ((existingAssetVocabulary != null) &&
+					existingAssetVocabulary.isSystem()) {
 
 					taxonomyVocabulary =
 						taxonomyVocabularyResource.
 							getSiteTaxonomyVocabularyByExternalReferenceCode(
 								groupId,
 								taxonomyVocabulary.getExternalReferenceCode());
+				}
+				else {
+					taxonomyVocabulary =
+						taxonomyVocabularyResource.
+							putSiteTaxonomyVocabularyByExternalReferenceCode(
+								groupId,
+								taxonomyVocabulary.getExternalReferenceCode(),
+								taxonomyVocabulary);
 				}
 			}
 			else {
@@ -6532,6 +6539,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 	private final AssetEntryLocalService _assetEntryLocalService;
 	private final AssetLinkLocalService _assetLinkLocalService;
 	private final AssetListEntryLocalService _assetListEntryLocalService;
+	private final AssetVocabularyLocalService _assetVocabularyLocalService;
 	private final BlogPostingResource.Factory _blogPostingResourceFactory;
 	private final CETManager _cetManager;
 	private final ClassLoader _classLoader;
