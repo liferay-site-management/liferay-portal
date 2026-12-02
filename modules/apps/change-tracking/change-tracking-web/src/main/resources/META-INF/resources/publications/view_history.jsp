@@ -15,6 +15,9 @@ ViewHistoryDisplayContext viewHistoryDisplayContext = (ViewHistoryDisplayContext
 	navigationItems="<%= viewHistoryDisplayContext.getViewNavigationItems() %>"
 />
 
+<liferay-ui:error key="exportPermission" message="you-do-not-have-permission-to-export-content-from-every-site-this-publication-changed" />
+<liferay-ui:error key="noChanges" message="this-publication-does-not-contain-any-changes-to-export" />
+
 <frontend-data-set:headless-display
 	additionalProps='<%=
 		HashMapBuilder.<String, Object>put(
