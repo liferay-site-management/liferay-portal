@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.BooleanFilter;
 import com.liferay.portal.kernel.search.filter.Filter;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.servlet.DummyHttpServletResponse;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -142,9 +143,19 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 				}
 			},
 			sorts,
-			document -> _toCTEntry(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)),
-				document));
+			document -> {
+				if (!_ctCollectionModelResourcePermission.contains(
+						PermissionThreadLocal.getPermissionChecker(),
+						GetterUtil.getLong(document.get("ctCollectionId")),
+						ActionKeys.VIEW)) {
+
+					return null;
+				}
+
+				return _toCTEntry(
+					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)),
+					document);
+			});
 	}
 
 	@Override
@@ -175,6 +186,14 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 			},
 			sorts,
 			document -> {
+				if (!_ctCollectionModelResourcePermission.contains(
+						PermissionThreadLocal.getPermissionChecker(),
+						GetterUtil.getLong(document.get("ctCollectionId")),
+						ActionKeys.VIEW)) {
+
+					return null;
+				}
+
 				long ctEntryId = GetterUtil.getLong(
 					document.get(Field.ENTRY_CLASS_PK));
 
@@ -189,13 +208,7 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 					return null;
 				}
 
-				DefaultDTOConverterContext dtoConverterContext =
-					_getDTOConverterContext(serviceBuilderCTEntry);
-
-				dtoConverterContext.setAttribute("document", document);
-
-				return _ctEntryDTOConverter.toDTO(
-					dtoConverterContext, serviceBuilderCTEntry);
+				return _toCTEntry(serviceBuilderCTEntry, document);
 			});
 	}
 
@@ -221,9 +234,7 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 					modelClassNameId, ", and model class PK ", modelClassPK));
 		}
 
-		return _ctEntryDTOConverter.toDTO(
-			_getDTOConverterContext(serviceBuilderCTEntry),
-			serviceBuilderCTEntry);
+		return _toCTEntry(serviceBuilderCTEntry, null);
 	}
 
 	@Override
@@ -344,11 +355,14 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 			contextHttpServletRequest, httpServletResponse);
 	}
 
-	private CTEntry _toCTEntry(Long ctEntryId, Document document)
+	private CTEntry _toCTEntry(
+			com.liferay.change.tracking.model.CTEntry serviceBuilderCTEntry,
+			Document document)
 		throws Exception {
 
-		com.liferay.change.tracking.model.CTEntry serviceBuilderCTEntry =
-			_ctEntryLocalService.getCTEntry(ctEntryId);
+		_ctCollectionModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			serviceBuilderCTEntry.getCtCollectionId(), ActionKeys.VIEW);
 
 		DefaultDTOConverterContext dtoConverterContext =
 			_getDTOConverterContext(serviceBuilderCTEntry);
@@ -357,6 +371,12 @@ public class CTEntryResourceImpl extends BaseCTEntryResourceImpl {
 
 		return _ctEntryDTOConverter.toDTO(
 			dtoConverterContext, serviceBuilderCTEntry);
+	}
+
+	private CTEntry _toCTEntry(Long ctEntryId, Document document)
+		throws Exception {
+
+		return _toCTEntry(_ctEntryLocalService.getCTEntry(ctEntryId), document);
 	}
 
 	private static final EntityModel _entityModel = new CTEntryEntityModel();
