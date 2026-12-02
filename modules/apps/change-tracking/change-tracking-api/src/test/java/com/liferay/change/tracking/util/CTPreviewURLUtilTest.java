@@ -86,13 +86,13 @@ public class CTPreviewURLUtilTest {
 
 		Assert.assertEquals(
 			StringBundler.concat(
-				"<a href=\"http://localhost:8080/documents/20/0/image/uuid?t=1",
+				"<a href=\"/documents/20/0/image/uuid?t=1",
 				"&p_l_mode=preview&previewCTCollectionId=", _CT_COLLECTION_ID,
 				"\">image</a>"),
 			_addPreviewCTCollectionId(_CT_COLLECTION_ID, html));
 		Assert.assertEquals(
 			StringBundler.concat(
-				"<a href=\"http://localhost:8080/documents/20/0/image/uuid?t=1",
+				"<a href=\"/documents/20/0/image/uuid?t=1",
 				"&p_l_mode=preview&previewCTCollectionId=",
 				CTConstants.CT_COLLECTION_ID_PRODUCTION, "\">image</a>"),
 			_addPreviewCTCollectionId(
