@@ -116,6 +116,32 @@ export class DesignLibrariesPage extends POM {
 		});
 	}
 
+	async clickNewSubmenuItem({
+		menuItem,
+		submenuItem,
+	}: {
+		menuItem: string;
+		submenuItem: string;
+	}) {
+		const parentMenuItem = this.page.getByRole('menuitem', {
+			exact: true,
+			name: menuItem,
+		});
+
+		await clickAndExpectToBeVisible({
+			target: parentMenuItem,
+			trigger: this.page.getByRole('button', {exact: true, name: 'New'}),
+		});
+
+		await hoverAndExpectToBeVisible({
+			autoClick: true,
+			target: this.page
+				.locator('.dropdown-menu')
+				.getByRole('menuitem', {name: submenuItem}),
+			trigger: parentMenuItem,
+		});
+	}
+
 	async clickRowActionsMenuItem(designLibraryName: string, name: string) {
 		await clickAndExpectToBeVisible({
 			autoClick: true,
