@@ -17,6 +17,7 @@ import com.liferay.change.tracking.service.CTProcessLocalService;
 import com.liferay.change.tracking.service.CTProcessService;
 import com.liferay.change.tracking.service.CTSchemaVersionLocalService;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.background.task.model.BackgroundTask;
 import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
@@ -85,8 +86,7 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 			booleanQuery -> booleanQuery.getPreBooleanFilter(), filter,
 			com.liferay.change.tracking.model.CTProcess.class.getName(), search,
 			pagination,
-			queryConfig -> queryConfig.setSelectedFieldNames(
-				Field.ENTRY_CLASS_PK),
+			queryConfig -> queryConfig.setSelectedFieldNames(StringPool.STAR),
 			searchContext -> {
 				searchContext.setAttribute("statuses", statuses);
 				searchContext.setCompanyId(contextCompany.getCompanyId());
@@ -96,8 +96,18 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 				}
 			},
 			sorts,
-			document -> _toCTProcess(
-				GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK))));
+			document -> {
+				if (!_ctCollectionModelResourcePermission.contains(
+						PermissionThreadLocal.getPermissionChecker(),
+						GetterUtil.getLong(document.get("ctCollectionId")),
+						ActionKeys.VIEW)) {
+
+					return null;
+				}
+
+				return _toCTProcess(
+					GetterUtil.getLong(document.get(Field.ENTRY_CLASS_PK)));
+			});
 	}
 
 	@Override
@@ -191,6 +201,10 @@ public class CTProcessResourceImpl extends BaseCTProcessResourceImpl {
 	private CTProcess _toCTProcess(Long ctProcessId) throws Exception {
 		com.liferay.change.tracking.model.CTProcess serviceBuilderCTProcess =
 			_ctProcessLocalService.getCTProcess(ctProcessId);
+
+		_ctCollectionModelResourcePermission.check(
+			PermissionThreadLocal.getPermissionChecker(),
+			serviceBuilderCTProcess.getCtCollectionId(), ActionKeys.VIEW);
 
 		return _ctProcessDTOConverter.toDTO(
 			_getDTOConverterContext(serviceBuilderCTProcess),
