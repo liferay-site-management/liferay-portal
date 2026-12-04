@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTPreferences;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
@@ -15,6 +16,7 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -62,6 +64,24 @@ public class CTPreferencesServiceTest {
 	}
 
 	@Test
+	public void testCheckoutCTCollectionWithAnotherUserId() throws Exception {
+		_user2 = UserTestUtil.addUser();
+
+		UserTestUtil.setUser(_user);
+
+		Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user2.getUserId(),
+				CTConstants.CT_COLLECTION_ID_PRODUCTION));
+		Assert.assertThrows(
+			PrincipalException.MustHavePermission.class,
+			() -> _ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user2.getUserId(),
+				_ctCollection.getCtCollectionId()));
+	}
+
+	@Test
 	public void testCheckoutCTCollectionWithViewPermission() throws Exception {
 		RoleTestUtil.addResourcePermission(
 			_role, CTCollection.class.getName(),
@@ -100,5 +120,8 @@ public class CTPreferencesServiceTest {
 
 	@DeleteAfterTestRun
 	private User _user;
+
+	@DeleteAfterTestRun
+	private User _user2;
 
 }
