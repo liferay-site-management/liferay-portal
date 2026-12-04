@@ -121,8 +121,23 @@ public class CTPreviewURLUtil {
 	private static String _getPreviewURL(
 		long companyId, long ctCollectionId, String url) {
 
-		if (!isDocumentURL(companyId, url)) {
+		Matcher matcher = _documentURLPattern.matcher(url);
+
+		if (!matcher.lookingAt()) {
 			return url;
+		}
+
+		String host = matcher.group(1);
+
+		if (((host != null) &&
+			 !PortalUtil.isValidPortalDomain(companyId, host)) ||
+			!Objects.equals(matcher.group(2), PortalUtil.getPathContext())) {
+
+			return url;
+		}
+
+		if (host != null) {
+			url = url.substring(matcher.start(2));
 		}
 
 		String decodedURL = StringUtil.replace(
