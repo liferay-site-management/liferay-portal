@@ -65,7 +65,7 @@ Five principles run through everything:
 
 ## Removing the unnecessary ("Simplify")
 
-This is the most taste driven area and the hardest to reduce to a rule, so it deserves the most explanation. The codified pieces are small: remove an assertion a later line already proves [501], inline a private constant used once [502], pass an expression directly instead of naming it for one call [503], name a delegating helper after its delegate or inline it [504], drop a narrative message from `assertTrue` and `assertFalse` [505], drop a redundant `L` suffix [506], and divide whole unit values with integer arithmetic rather than a defensive `Math.ceil` [507]. The broader instinct, which a reviewer should apply by judgment:
+This is the most taste driven area and the hardest to reduce to a rule, so it deserves the most explanation. The codified pieces are small: remove an assertion a later line already proves [501], inline a private constant used once [502], pass an expression directly instead of naming it for one call [503], name a delegating helper after its delegate or inline it [504], drop a narrative message from `assertTrue` and `assertFalse` [505], drop a redundant `L` suffix [506], divide whole unit values with integer arithmetic rather than a defensive `Math.ceil` [507], and outside tests call a method once per value instead of looping over an inline array of one or two values [508]. The broader instinct, which a reviewer should apply by judgment:
 
 - Prefer the form a careful reader grasps fastest: fewer lines, fewer variables, fewer levels of nesting, fewer moving parts.
 - If removing something would not be noticed — a variable, a comment, a guard, an assertion, a wrapper, a `finally` — remove it.
