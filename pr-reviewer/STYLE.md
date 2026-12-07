@@ -95,6 +95,7 @@ Simplicity never outranks safety: when the two trade off, choose the safer form.
 - Do not hyphenate: close up prefixes (`multiarg`) and separate compounds (`long running`). [701]
 - A short label is APA title case, per `capitalizemytitle.com/style/APA`; text that is really a description is a complete sentence ending in a period, or in a colon when it introduces a list or other text that follows. [702]
 - A log or exception message is a phrase, a title, or two or more sentences — never a lone sentence with a period. [703]
+- An exception message states the problem as one clause, with no second thought joined by a semicolon and no instruction to the caller appended to that clause; a remedy goes in a log message. [714]
 - Spell out contractions [704], include the articles a sentence needs [705], write "ID" in uppercase in prose [706], and use complete sentences in comments and documentation [707].
 - In Markdown, put each paragraph on a single line and let the editor wrap it. [708]
 - Wrap a literal token in a message in escaped double quotes [709], keep the linking verb in a status or error message (`Foo is not allowed`, not `Foo not allowed`) [710], put one space after a period [711], and write `cleanup` as the noun and `clean up` as the verb [712].
