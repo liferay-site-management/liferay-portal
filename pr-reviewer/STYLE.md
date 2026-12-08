@@ -84,7 +84,7 @@ Simplicity never outranks safety: when the two trade off, choose the safer form.
 - Consolidating trivial parallel test methods is a judgment call: fold many trivial variants into one method, but a few well named scenario methods are fine. [601]
 - Call a test helper once per value instead of looping over an array or collection literal of cases. [609]
 - Name a test method `test` plus the method it tests, keeping its `is` or `has` prefix (`testIsQuotaExceeded`, not `testQuotaExceeded`). [603]
-- Randomize any test value you do not assert on, an exception message or JSON value included; keep a literal only for a value the test checks. [602]
+- Randomize any test value you do not assert on, an exception message or JSON value included; keep a literal only for a value the test checks, and declare a generated value that never varies as a `static final` constant rather than a field that a helper reassigns for every scenario. [602]
 - In a `*ResourceTest` that extends a generated `Base*ResourceTestCase`, override every base test method with `@Override @Test`, call `super.testX()` first, and add new scenarios as private `_testX*` helpers called from the override. A new top-level `@Test` method whose name does not match a base test is a violation. [605]
 - Remove an `assertNotNull` whose next line already dereferences or asserts something stronger. [501]
 - Name a test helper after what it asserts. A method called from one place is `private`. [801]
