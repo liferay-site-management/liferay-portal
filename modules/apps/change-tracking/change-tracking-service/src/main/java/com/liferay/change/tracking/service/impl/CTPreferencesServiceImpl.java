@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.permission.PortletPermissionUtil;
+import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 
 import java.util.List;
 
@@ -48,6 +49,11 @@ public class CTPreferencesServiceImpl extends CTPreferencesServiceBaseImpl {
 
 		if (userId == 0) {
 			return enablePublications(companyId, true);
+		}
+
+		if (userId != getUserId()) {
+			UserPermissionUtil.check(
+				getPermissionChecker(), userId, ActionKeys.UPDATE);
 		}
 
 		if (ctCollectionId != CTConstants.CT_COLLECTION_ID_PRODUCTION) {

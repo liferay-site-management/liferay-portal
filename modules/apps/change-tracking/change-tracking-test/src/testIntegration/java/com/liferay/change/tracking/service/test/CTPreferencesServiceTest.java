@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.change.tracking.constants.CTConstants;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTPreferences;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
@@ -15,7 +16,9 @@ import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.role.RoleConstants;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -53,12 +56,89 @@ public class CTPreferencesServiceTest {
 		_ctCollection = _ctCollectionLocalService.addCTCollection(
 			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
 			0, RandomTestUtil.randomString(), null);
+
 		_group = GroupTestUtil.addGroup();
+
 		_role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
-		_user = UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER);
+		_user1 = UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER);
+		_user2 = UserTestUtil.addGroupUser(_group, RoleConstants.SITE_MEMBER);
 
-		_roleLocalService.addUserRole(_user.getUserId(), _role);
+		_roleLocalService.addUserRole(_user1.getUserId(), _role);
+	}
+
+	@Test
+	public void testCheckoutCTCollectionWithAnotherUser() throws Exception {
+		RoleTestUtil.addResourcePermission(
+			_role, CTCollection.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(_role.getCompanyId()), ActionKeys.VIEW);
+
+		UserTestUtil.setUser(_user1);
+
+		try {
+			_ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user2.getUserId(),
+				CTConstants.CT_COLLECTION_ID_PRODUCTION);
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+		}
+
+		try {
+			_ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user2.getUserId(),
+				_ctCollection.getCtCollectionId());
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+		}
+	}
+
+	@Test
+	public void testCheckoutCTCollectionWithAnotherUserWithUpdatePermission()
+		throws Exception {
+
+		RoleTestUtil.addResourcePermission(
+			_role, CTCollection.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(_role.getCompanyId()), ActionKeys.VIEW);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			_user2.getCompanyId(), User.class.getName(),
+			ResourceConstants.SCOPE_INDIVIDUAL,
+			String.valueOf(_user2.getUserId()), _role.getRoleId(),
+			new String[] {ActionKeys.UPDATE});
+
+		UserTestUtil.setUser(_user1);
+
+		CTPreferences ctPreferences =
+			_ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user2.getUserId(),
+				CTConstants.CT_COLLECTION_ID_PRODUCTION);
+
+		Assert.assertEquals(
+			CTConstants.CT_COLLECTION_ID_PRODUCTION,
+			ctPreferences.getCtCollectionId());
+	}
+
+	@Test
+	public void testCheckoutCTCollectionWithSameUser() throws Exception {
+		RoleTestUtil.addResourcePermission(
+			_role, CTCollection.class.getName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(_role.getCompanyId()), ActionKeys.VIEW);
+
+		UserTestUtil.setUser(_user1);
+
+		CTPreferences ctPreferences =
+			_ctPreferencesService.checkoutCTCollection(
+				TestPropsValues.getCompanyId(), _user1.getUserId(),
+				CTConstants.CT_COLLECTION_ID_PRODUCTION);
+
+		Assert.assertEquals(
+			CTConstants.CT_COLLECTION_ID_PRODUCTION,
+			ctPreferences.getCtCollectionId());
 	}
 
 	@Test
@@ -68,11 +148,11 @@ public class CTPreferencesServiceTest {
 			ResourceConstants.SCOPE_COMPANY,
 			String.valueOf(_role.getCompanyId()), ActionKeys.VIEW);
 
-		UserTestUtil.setUser(_user);
+		UserTestUtil.setUser(_user1);
 
 		CTPreferences ctPreferences =
 			_ctPreferencesService.checkoutCTCollection(
-				TestPropsValues.getCompanyId(), _user.getUserId(),
+				TestPropsValues.getCompanyId(), _user1.getUserId(),
 				_ctCollection.getCtCollectionId());
 
 		Assert.assertEquals(
@@ -92,6 +172,9 @@ public class CTPreferencesServiceTest {
 	@DeleteAfterTestRun
 	private Group _group;
 
+	@Inject
+	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
 	@DeleteAfterTestRun
 	private Role _role;
 
@@ -99,6 +182,9 @@ public class CTPreferencesServiceTest {
 	private RoleLocalService _roleLocalService;
 
 	@DeleteAfterTestRun
-	private User _user;
+	private User _user1;
+
+	@DeleteAfterTestRun
+	private User _user2;
 
 }
