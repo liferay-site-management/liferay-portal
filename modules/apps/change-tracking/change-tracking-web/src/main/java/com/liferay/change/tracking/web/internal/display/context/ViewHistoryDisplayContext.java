@@ -8,6 +8,7 @@ package com.liferay.change.tracking.web.internal.display.context;
 import com.liferay.frontend.data.set.model.FDSActionDropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItemListBuilder;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -70,6 +71,26 @@ public class ViewHistoryDisplayContext {
 				"list-ul", "review-changes",
 				_language.get(_httpServletRequest, "review-changes"), "get",
 				"get", null),
+			new FDSActionDropdownItem(
+				_language.get(
+					_httpServletRequest,
+					StringBundler.concat(
+						"this-will-export-the-current-version-of-the-content-",
+						"this-publication-changed.-each-site-produces-one-or-",
+						"more-export-files,-and-you-will-be-notified-when-",
+						"each-export-finishes")),
+				PortletURLBuilder.createActionURL(
+					_renderResponse
+				).setActionName(
+					"/change_tracking/export_ct_collection"
+				).setRedirect(
+					_themeDisplay.getURLCurrent()
+				).setParameter(
+					"ctCollectionId", "{ctCollectionId}"
+				).buildString(),
+				"download", "export",
+				_language.get(_httpServletRequest, "export"), "post", "get",
+				"link"),
 			new FDSActionDropdownItem(
 				_language.get(
 					_httpServletRequest,
