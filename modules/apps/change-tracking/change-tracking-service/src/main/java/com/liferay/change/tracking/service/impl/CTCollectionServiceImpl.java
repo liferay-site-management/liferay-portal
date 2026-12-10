@@ -26,6 +26,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.GroupTable;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.model.UserGroupRoleTable;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.InlineSQLHelper;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -219,8 +220,13 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 	public void publishCTCollection(long userId, long ctCollectionId)
 		throws PortalException {
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
 		_ctCollectionModelResourcePermission.check(
-			getPermissionChecker(), ctCollectionId, CTActionKeys.PUBLISH);
+			permissionChecker, ctCollectionId, CTActionKeys.PUBLISH);
+
+		_checkUserId(
+			CTActionKeys.PUBLISH, ctCollectionId, permissionChecker, userId);
 
 		CTCollection ctCollection = ctCollectionPersistence.findByPrimaryKey(
 			ctCollectionId);
@@ -251,6 +257,9 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 		_portletResourcePermission.check(
 			permissionChecker, null, CTActionKeys.ADD_PUBLICATION);
 
+		_checkUserId(
+			ActionKeys.VIEW, ctCollectionId, permissionChecker, userId);
+
 		return ctCollectionLocalService.undoCTCollection(
 			ctCollectionId, userId, name, description);
 	}
@@ -260,11 +269,28 @@ public class CTCollectionServiceImpl extends CTCollectionServiceBaseImpl {
 			long userId, long ctCollectionId, String name, String description)
 		throws PortalException {
 
+		PermissionChecker permissionChecker = getPermissionChecker();
+
 		_ctCollectionModelResourcePermission.check(
-			getPermissionChecker(), ctCollectionId, ActionKeys.UPDATE);
+			permissionChecker, ctCollectionId, ActionKeys.UPDATE);
+
+		_checkUserId(
+			ActionKeys.UPDATE, ctCollectionId, permissionChecker, userId);
 
 		return ctCollectionLocalService.updateCTCollection(
 			userId, ctCollectionId, name, description);
+	}
+
+	private void _checkUserId(
+			String actionId, long ctCollectionId,
+			PermissionChecker permissionChecker, long userId)
+		throws PortalException {
+
+		if (permissionChecker.getUserId() != userId) {
+			throw new PrincipalException.MustHavePermission(
+				permissionChecker, CTCollection.class.getName(), ctCollectionId,
+				actionId);
+		}
 	}
 
 	private Predicate _getPredicate(int[] statuses, String keywords)
