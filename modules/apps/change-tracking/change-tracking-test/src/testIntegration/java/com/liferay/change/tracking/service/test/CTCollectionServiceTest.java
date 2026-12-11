@@ -53,6 +53,7 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -473,6 +474,7 @@ public class CTCollectionServiceTest {
 	}
 
 	@Test
+	@TestInfo("LPD-120455")
 	public void testPublishCTCollection() throws Exception {
 		UserTestUtil.setUser(_user);
 
@@ -493,6 +495,64 @@ public class CTCollectionServiceTest {
 		_ctCollections.add(_ctCollection);
 
 		_assertPublishCTCollection(2);
+
+		_testPublishCTCollectionWithOtherUserId();
+	}
+
+	@Test
+	@TestInfo("LPD-120455")
+	public void testUndoCTCollection() throws Exception {
+		UserTestUtil.setUser(_user);
+
+		_ctCollection = _ctCollectionService.addCTCollection(
+			null, 0, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+
+		_ctCollections.add(_ctCollection);
+
+		try {
+			_ctCollectionService.undoCTCollection(
+				_ctCollection.getCtCollectionId(), TestPropsValues.getUserId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.VIEW}, principalException.actionId);
+		}
+	}
+
+	@Test
+	@TestInfo("LPD-120455")
+	public void testUpdateCTCollection() throws Exception {
+		UserTestUtil.setUser(_user);
+
+		_ctCollection = _ctCollectionService.addCTCollection(
+			null, 0, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+
+		_ctCollections.add(_ctCollection);
+
+		try {
+			_ctCollectionService.updateCTCollection(
+				TestPropsValues.getUserId(), _ctCollection.getCtCollectionId(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {ActionKeys.UPDATE}, principalException.actionId);
+		}
+
+		String name = RandomTestUtil.randomString();
+
+		_ctCollection = _ctCollectionService.updateCTCollection(
+			_user.getUserId(), _ctCollection.getCtCollectionId(), name,
+			RandomTestUtil.randomString());
+
+		Assert.assertEquals(name, _ctCollection.getName());
 	}
 
 	private void _assertPublishCTCollection(long expectedCTCollectionsCount)
@@ -541,6 +601,26 @@ public class CTCollectionServiceTest {
 			_ctCollection.getCtCollectionId(), ctProcess.getCtCollectionId());
 
 		Assert.assertEquals(ctProcesses.toString(), 1, ctProcesses.size());
+	}
+
+	private void _testPublishCTCollectionWithOtherUserId() throws Exception {
+		_ctCollection = _ctCollectionService.addCTCollection(
+			null, 0, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString());
+
+		_ctCollections.add(_ctCollection);
+
+		try {
+			_ctCollectionService.publishCTCollection(
+				TestPropsValues.getUserId(), _ctCollection.getCtCollectionId());
+
+			Assert.fail();
+		}
+		catch (PrincipalException.MustHavePermission principalException) {
+			Assert.assertArrayEquals(
+				new String[] {CTActionKeys.PUBLISH},
+				principalException.actionId);
+		}
 	}
 
 	@Inject
