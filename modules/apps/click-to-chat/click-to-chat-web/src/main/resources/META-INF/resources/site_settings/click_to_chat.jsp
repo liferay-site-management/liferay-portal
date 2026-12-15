@@ -8,7 +8,7 @@
 <%@ include file="/init.jsp" %>
 
 <%
-ClickToChatConfiguration clickToChatConfiguration = (ClickToChatConfiguration)request.getAttribute(ClickToChatConfiguration.class.getName());
+String clickToChatSiteSettingsStrategy = GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_SITE_SETTINGS_STRATEGY));
 %>
 
 <div class="form-group row">
@@ -20,9 +20,9 @@ ClickToChatConfiguration clickToChatConfiguration = (ClickToChatConfiguration)re
 		</label>
 	</div>
 
-	<c:if test="<%= Validator.isNotNull(clickToChatConfiguration.siteSettingsStrategy()) %>">
+	<c:if test="<%= Validator.isNotNull(clickToChatSiteSettingsStrategy) %>">
 		<div class="col-md-12">
-			<liferay-ui:message key='<%= "site-settings-strategy-" + clickToChatConfiguration.siteSettingsStrategy() %>' />
+			<liferay-ui:message key='<%= "site-settings-strategy-" + clickToChatSiteSettingsStrategy %>' />
 		</div>
 	</c:if>
 </div>
@@ -35,7 +35,7 @@ ClickToChatConfiguration clickToChatConfiguration = (ClickToChatConfiguration)re
 
 		boolean disabled = false;
 
-		if (Objects.equals(clickToChatConfiguration.siteSettingsStrategy(), "always-inherit") || Validator.isNull(clickToChatConfiguration.siteSettingsStrategy())) {
+		if (Objects.equals(clickToChatSiteSettingsStrategy, "always-inherit") || Validator.isNull(clickToChatSiteSettingsStrategy)) {
 			disabled = true;
 		}
 		%>
@@ -85,11 +85,11 @@ ClickToChatConfiguration clickToChatConfiguration = (ClickToChatConfiguration)re
 
 <div class="form-group hide row" id="<portlet:namespace />zendeskWebWidgetFields">
 	<div class="col-md-6">
-		<aui:input disabled="<%= disabled %>" id="chatProviderKeyId" label="chat-provider-key-id" name="chatProviderKeyId" type="text" value="<%= clickToChatConfiguration.chatProviderKeyId() %>" />
+		<aui:input disabled="<%= disabled %>" id="chatProviderKeyId" label="chat-provider-key-id" name="chatProviderKeyId" type="text" value="<%= GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_KEY_ID)) %>" />
 	</div>
 
 	<div class="col-md-6">
-		<aui:input disabled="<%= disabled %>" id="chatProviderSecretKey" label="secret-key" name="chatProviderSecretKey" type="text" value="<%= clickToChatConfiguration.chatProviderSecretKey() %>" />
+		<aui:input disabled="<%= disabled %>" id="chatProviderSecretKey" label="secret-key" name="chatProviderSecretKey" type="password" value="<%= GetterUtil.getString(request.getAttribute(ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY)) %>" />
 	</div>
 </div>
 

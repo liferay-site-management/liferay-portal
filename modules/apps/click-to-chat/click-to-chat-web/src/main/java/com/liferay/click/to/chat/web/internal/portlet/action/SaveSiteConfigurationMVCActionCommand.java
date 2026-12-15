@@ -6,6 +6,7 @@
 package com.liferay.click.to.chat.web.internal.portlet.action;
 
 import com.liferay.click.to.chat.web.internal.configuration.ClickToChatConfiguration;
+import com.liferay.click.to.chat.web.internal.configuration.ClickToChatConfigurationUtil;
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
@@ -15,8 +16,10 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
@@ -57,6 +60,18 @@ public class SaveSiteConfigurationMVCActionCommand
 			return;
 		}
 
+		String chatProviderSecretKey = ParamUtil.getString(
+			actionRequest, "chatProviderSecretKey");
+
+		if (chatProviderSecretKey.equals(Portal.TEMP_OBFUSCATION_VALUE)) {
+			ClickToChatConfiguration clickToChatConfiguration =
+				ClickToChatConfigurationUtil.getClickToChatConfiguration(
+					themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId());
+
+			chatProviderSecretKey = GetterUtil.getString(
+				clickToChatConfiguration.chatProviderSecretKey());
+		}
+
 		_configurationProvider.saveGroupConfiguration(
 			ClickToChatConfiguration.class, themeDisplay.getCompanyId(),
 			themeDisplay.getSiteGroupId(),
@@ -70,8 +85,7 @@ public class SaveSiteConfigurationMVCActionCommand
 				"chatProviderKeyId",
 				ParamUtil.getString(actionRequest, "chatProviderKeyId")
 			).put(
-				"chatProviderSecretKey",
-				ParamUtil.getString(actionRequest, "chatProviderSecretKey")
+				"chatProviderSecretKey", chatProviderSecretKey
 			).put(
 				"enabled", ParamUtil.getBoolean(actionRequest, "enabled")
 			).put(

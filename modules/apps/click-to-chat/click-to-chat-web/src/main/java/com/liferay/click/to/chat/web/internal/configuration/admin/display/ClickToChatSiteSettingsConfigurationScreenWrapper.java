@@ -10,9 +10,12 @@ import com.liferay.click.to.chat.web.internal.configuration.ClickToChatConfigura
 import com.liferay.click.to.chat.web.internal.constants.ClickToChatWebKeys;
 import com.liferay.configuration.admin.display.ConfigurationScreen;
 import com.liferay.configuration.admin.display.ConfigurationScreenWrapper;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenContributor;
 import com.liferay.site.settings.configuration.admin.display.SiteSettingsConfigurationScreenFactory;
@@ -100,11 +103,6 @@ public class ClickToChatSiteSettingsConfigurationScreenWrapper
 					themeDisplay.getCompanyId(), themeDisplay.getSiteGroupId());
 
 			httpServletRequest.setAttribute(
-				ClickToChatConfiguration.class.getName(),
-				ClickToChatConfigurationUtil.getClickToChatConfiguration(
-					themeDisplay.getCompanyId(), 0));
-
-			httpServletRequest.setAttribute(
 				ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_ACCOUNT_ID,
 				clickToChatConfiguration.chatProviderAccountId());
 			httpServletRequest.setAttribute(
@@ -113,9 +111,18 @@ public class ClickToChatSiteSettingsConfigurationScreenWrapper
 			httpServletRequest.setAttribute(
 				ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_KEY_ID,
 				clickToChatConfiguration.chatProviderKeyId());
+
+			String chatProviderSecretKey = StringPool.BLANK;
+
+			if (Validator.isNotNull(
+					clickToChatConfiguration.chatProviderSecretKey())) {
+
+				chatProviderSecretKey = Portal.TEMP_OBFUSCATION_VALUE;
+			}
+
 			httpServletRequest.setAttribute(
 				ClickToChatWebKeys.CLICK_TO_CHAT_CHAT_PROVIDER_SECRET_KEY,
-				clickToChatConfiguration.chatProviderSecretKey());
+				chatProviderSecretKey);
 			httpServletRequest.setAttribute(
 				ClickToChatWebKeys.CLICK_TO_CHAT_ENABLED,
 				clickToChatConfiguration.enabled());
@@ -125,6 +132,14 @@ public class ClickToChatSiteSettingsConfigurationScreenWrapper
 			httpServletRequest.setAttribute(
 				ClickToChatWebKeys.CLICK_TO_CHAT_HIDE_IN_CONTROL_PANEL,
 				clickToChatConfiguration.hideInControlPanel());
+
+			ClickToChatConfiguration companyClickToChatConfiguration =
+				ClickToChatConfigurationUtil.getClickToChatConfiguration(
+					themeDisplay.getCompanyId(), 0);
+
+			httpServletRequest.setAttribute(
+				ClickToChatWebKeys.CLICK_TO_CHAT_SITE_SETTINGS_STRATEGY,
+				companyClickToChatConfiguration.siteSettingsStrategy());
 		}
 
 	}
