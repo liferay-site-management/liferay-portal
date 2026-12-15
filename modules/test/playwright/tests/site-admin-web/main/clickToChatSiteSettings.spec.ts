@@ -7,6 +7,7 @@ import {expect, mergeTests} from '@playwright/test';
 
 import {instanceSettingsPagesTest} from '../../../fixtures/instanceSettingsPagesTest';
 import {loginTest} from '../../../fixtures/loginTest';
+import getRandomString from '../../../utils/getRandomString';
 import {clickToChatPagesTest} from '../../site-admin-web/main/fixtures/clickToChatPagesTest';
 import {clickToChatConfig} from './clickToChat.config';
 
@@ -149,5 +150,33 @@ test(
 		);
 
 		await expect(clickToChatSettingsPage.chatwootIcon).toBeAttached();
+	}
+);
+
+test(
+	'Check Zendesk Web Widget Secret Key Placeholder',
+	{
+		tag: '@LPD-121558',
+	},
+	async ({clickToChatSettingsPage, page}) => {
+		await clickToChatSettingsPage.selectChatProvider('Zendesk Web Widget');
+
+		await page.getByLabel('Key ID').fill(getRandomString());
+
+		const secretKey = getRandomString();
+
+		await page.getByLabel('Secret Key').fill(secretKey);
+
+		await clickToChatSettingsPage.setChatProviderPassword(
+			getRandomString()
+		);
+
+		await clickToChatSettingsPage.gotoSiteSettings();
+
+		await expect(page.getByLabel('Secret Key')).toHaveValue(
+			'TEMP_OBFUSCATION_VALUE'
+		);
+
+		expect(await page.content()).not.toContain(secretKey);
 	}
 );
