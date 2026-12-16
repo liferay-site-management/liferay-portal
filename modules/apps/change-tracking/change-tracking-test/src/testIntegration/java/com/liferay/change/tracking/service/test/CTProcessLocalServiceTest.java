@@ -6,6 +6,7 @@
 package com.liferay.change.tracking.service.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.change.tracking.constants.CTPortletKeys;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.model.CTProcess;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
@@ -22,12 +23,19 @@ import com.liferay.portal.kernel.change.tracking.CTCollectionThreadLocal;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Portlet;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -199,6 +207,8 @@ public class CTProcessLocalServiceTest {
 				name, BackgroundTaskConstants.STATUS_SUCCESSFUL,
 				successfulCTProcess);
 
+			_testGetCTProcessesCountWithoutViewPermission(name);
+
 			List<LogEntry> logEntries = logCapture.getLogEntries();
 
 			LogEntry logEntry = logEntries.get(0);
@@ -245,6 +255,33 @@ public class CTProcessLocalServiceTest {
 				keywords, status));
 	}
 
+	private void _testGetCTProcessesCountWithoutViewPermission(String keywords)
+		throws Exception {
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				user)) {
+
+			PrincipalException.MustHavePermission principalException =
+				Assert.assertThrows(
+					PrincipalException.MustHavePermission.class,
+					() -> _ctProcessService.getCTProcessesCount(
+						TestPropsValues.getCompanyId(),
+						TestPropsValues.getUserId(), keywords,
+						BackgroundTaskConstants.STATUS_SUCCESSFUL));
+
+			Assert.assertArrayEquals(
+				new String[] {
+					Portlet.class.getName(), CTPortletKeys.PUBLICATIONS,
+					ActionKeys.VIEW
+				},
+				principalException.actionId);
+		}
+
+		_userLocalService.deleteUser(user);
+	}
+
 	@Inject
 	private static JournalFolderLocalService _journalFolderLocalService;
 
@@ -272,5 +309,8 @@ public class CTProcessLocalServiceTest {
 	private long _journalFolderClassNameId;
 	private final JournalFolderFixture _journalFolderFixture =
 		new JournalFolderFixture(_journalFolderLocalService);
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
