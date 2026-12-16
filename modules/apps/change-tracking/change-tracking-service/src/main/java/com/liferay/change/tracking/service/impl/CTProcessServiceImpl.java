@@ -106,7 +106,12 @@ public class CTProcessServiceImpl extends CTProcessServiceBaseImpl {
 
 	@Override
 	public int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status) {
+			long companyId, long userId, String keywords, int status)
+		throws PortalException {
+
+		PortletPermissionUtil.check(
+			getPermissionChecker(), CTPortletKeys.PUBLICATIONS,
+			ActionKeys.VIEW);
 
 		DSLQuery dslQuery = DSLQueryFactoryUtil.count(
 		).from(

@@ -53,7 +53,8 @@ public interface CTProcessService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status);
+			long companyId, long userId, String keywords, int status)
+		throws PortalException;
 
 	/**
 	 * Returns the OSGi service identifier.

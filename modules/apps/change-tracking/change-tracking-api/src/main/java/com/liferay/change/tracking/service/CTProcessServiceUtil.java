@@ -47,7 +47,8 @@ public class CTProcessServiceUtil {
 	}
 
 	public static int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status) {
+			long companyId, long userId, String keywords, int status)
+		throws PortalException {
 
 		return getService().getCTProcessesCount(
 			companyId, userId, keywords, status);

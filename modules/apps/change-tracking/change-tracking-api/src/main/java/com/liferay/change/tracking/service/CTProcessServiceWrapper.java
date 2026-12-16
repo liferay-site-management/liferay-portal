@@ -49,7 +49,8 @@ public class CTProcessServiceWrapper
 
 	@Override
 	public int getCTProcessesCount(
-		long companyId, long userId, String keywords, int status) {
+			long companyId, long userId, String keywords, int status)
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _ctProcessService.getCTProcessesCount(
 			companyId, userId, keywords, status);
