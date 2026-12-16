@@ -64,4 +64,4 @@ public interface CTProcessService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1043950773
+// LIFERAY-SERVICE-BUILDER-HASH:271800033

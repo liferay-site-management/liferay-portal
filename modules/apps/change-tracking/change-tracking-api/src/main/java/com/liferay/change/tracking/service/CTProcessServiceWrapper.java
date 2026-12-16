@@ -79,4 +79,4 @@ public class CTProcessServiceWrapper
 	private CTProcessService _ctProcessService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1255028544
+// LIFERAY-SERVICE-BUILDER-HASH:1909994834
