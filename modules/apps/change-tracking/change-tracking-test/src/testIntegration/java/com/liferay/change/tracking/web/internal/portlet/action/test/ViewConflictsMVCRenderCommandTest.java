@@ -8,12 +8,14 @@ package com.liferay.change.tracking.web.internal.portlet.action.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.change.tracking.model.CTCollection;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderRequest;
@@ -22,6 +24,7 @@ import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
@@ -104,6 +107,8 @@ public class ViewConflictsMVCRenderCommandTest {
 
 		_testRender(ctCollection.getCtCollectionId(), redirect, redirect);
 
+		_testRenderWithoutViewPermission();
+
 		ServiceContextThreadLocal.popServiceContext();
 	}
 
@@ -161,6 +166,38 @@ public class ViewConflictsMVCRenderCommandTest {
 			MVCRenderConstants.MVC_PATH_VALUE_SKIP_DISPATCH, mvcPath);
 	}
 
+	private void _testRenderWithoutViewPermission() throws Exception {
+		CTCollection ctCollection = _ctCollectionLocalService.addCTCollection(
+			null, TestPropsValues.getCompanyId(), TestPropsValues.getUserId(),
+			0, RandomTestUtil.randomString(), null);
+
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			_getMockLiferayPortletRenderRequest(
+				ctCollection.getCtCollectionId(), null);
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)mockLiferayPortletRenderRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		User user = UserTestUtil.addUser();
+
+		themeDisplay.setPermissionChecker(
+			PermissionCheckerFactoryUtil.create(user));
+		themeDisplay.setUser(user);
+
+		Assert.assertEquals(
+			"/publications/view_publications.jsp",
+			_mvcRenderCommand.render(
+				mockLiferayPortletRenderRequest,
+				new MockLiferayPortletRenderResponse()));
+
+		Assert.assertNull(
+			mockLiferayPortletRenderRequest.getAttribute(
+				"VIEW_CONFLICTS_DISPLAY_CONTEXT"));
+
+		_userLocalService.deleteUser(user);
+	}
+
 	@Inject
 	private CompanyLocalService _companyLocalService;
 
@@ -172,5 +209,8 @@ public class ViewConflictsMVCRenderCommandTest {
 		type = MVCRenderCommand.class
 	)
 	private MVCRenderCommand _mvcRenderCommand;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }
