@@ -23,6 +23,8 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.constants.MVCRenderConstants;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
@@ -81,7 +83,15 @@ public class ViewConflictsMVCRenderCommand implements MVCRenderCommand {
 
 		try {
 			CTCollection ctCollection =
-				_ctCollectionLocalService.getCTCollection(ctCollectionId);
+				_ctCollectionLocalService.fetchCTCollection(ctCollectionId);
+
+			if ((ctCollection == null) ||
+				!_ctCollectionModelResourcePermission.contains(
+					themeDisplay.getPermissionChecker(), ctCollection,
+					ActionKeys.VIEW)) {
+
+				return "/publications/view_publications.jsp";
+			}
 
 			if (ctCollection.getStatus() == WorkflowConstants.STATUS_APPROVED) {
 				HttpServletResponse httpServletResponse =
@@ -144,6 +154,12 @@ public class ViewConflictsMVCRenderCommand implements MVCRenderCommand {
 
 	@Reference
 	private CTCollectionLocalService _ctCollectionLocalService;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.change.tracking.model.CTCollection)"
+	)
+	private ModelResourcePermission<CTCollection>
+		_ctCollectionModelResourcePermission;
 
 	@Reference
 	private CTDisplayRendererRegistry _ctDisplayRendererRegistry;
