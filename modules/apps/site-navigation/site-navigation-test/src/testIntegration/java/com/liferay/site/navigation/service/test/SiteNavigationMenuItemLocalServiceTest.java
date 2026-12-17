@@ -29,6 +29,7 @@ import com.liferay.portal.test.rule.TransactionalTestRule;
 import com.liferay.site.navigation.exception.DuplicateSiteNavigationMenuItemExternalReferenceCodeException;
 import com.liferay.site.navigation.exception.InvalidSiteNavigationMenuItemOrderException;
 import com.liferay.site.navigation.exception.InvalidSiteNavigationMenuItemTypeException;
+import com.liferay.site.navigation.exception.NoSuchMenuException;
 import com.liferay.site.navigation.exception.SiteNavigationMenuItemNameException;
 import com.liferay.site.navigation.menu.item.layout.constants.SiteNavigationMenuItemTypeConstants;
 import com.liferay.site.navigation.model.SiteNavigationMenu;
@@ -82,7 +83,7 @@ public class SiteNavigationMenuItemLocalServiceTest {
 	}
 
 	@Test
-	public void testAddSiteNavigationMenuItem() throws PortalException {
+	public void testAddSiteNavigationMenuItem() throws Exception {
 		SiteNavigationMenuItem siteNavigationMenuItem =
 			SiteNavigationMenuItemTestUtil.addSiteNavigationMenuItem(
 				_siteNavigationMenu);
@@ -93,6 +94,8 @@ public class SiteNavigationMenuItemLocalServiceTest {
 
 		Assert.assertEquals(
 			siteNavigationMenuItem, persistedSiteNavigationMenuItem);
+
+		_testAddSiteNavigationMenuItemWithMenuInDifferentGroup();
 	}
 
 	@Test(
@@ -677,6 +680,32 @@ public class SiteNavigationMenuItemLocalServiceTest {
 	}
 
 	@Test
+	public void testUpdateSiteNavigationMenuItem() throws Exception {
+		Group group = GroupTestUtil.addGroup();
+
+		SiteNavigationMenu siteNavigationMenu =
+			SiteNavigationMenuTestUtil.addSiteNavigationMenu(group);
+
+		SiteNavigationMenuItem siteNavigationMenuItem =
+			SiteNavigationMenuItemTestUtil.addSiteNavigationMenuItem(
+				_siteNavigationMenu);
+
+		Assert.assertThrows(
+			NoSuchMenuException.class,
+			() ->
+				_siteNavigationMenuItemLocalService.
+					updateSiteNavigationMenuItem(
+						TestPropsValues.getUserId(),
+						siteNavigationMenuItem.getSiteNavigationMenuItemId(),
+						_group.getGroupId(),
+						siteNavigationMenu.getSiteNavigationMenuId(), 0,
+						siteNavigationMenuItem.getType(), 0,
+						siteNavigationMenuItem.getTypeSettings()));
+
+		GroupLocalServiceUtil.deleteGroup(group);
+	}
+
+	@Test
 	public void testUpdateSiteNavigationMenuItemOrder() throws PortalException {
 		ServiceContext serviceContext =
 			ServiceContextTestUtil.getServiceContext(
@@ -898,6 +927,26 @@ public class SiteNavigationMenuItemLocalServiceTest {
 				childSiteNavigationMenuItem12.getSiteNavigationMenuItemId());
 
 		Assert.assertEquals(0, childSiteNavigationMenuItem12.getOrder());
+	}
+
+	private void _testAddSiteNavigationMenuItemWithMenuInDifferentGroup()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		SiteNavigationMenu siteNavigationMenu =
+			SiteNavigationMenuTestUtil.addSiteNavigationMenu(group);
+
+		Assert.assertThrows(
+			NoSuchMenuException.class,
+			() -> _siteNavigationMenuItemLocalService.addSiteNavigationMenuItem(
+				null, TestPropsValues.getUserId(), _group.getGroupId(),
+				siteNavigationMenu.getSiteNavigationMenuId(), 0,
+				SiteNavigationMenuItemTypeConstants.LAYOUT, StringPool.BLANK,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId())));
+
+		GroupLocalServiceUtil.deleteGroup(group);
 	}
 
 	private ExpandoBridge _expandoBridge;
