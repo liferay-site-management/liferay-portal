@@ -15,6 +15,7 @@ import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.asset.link.model.AssetLink;
 import com.liferay.asset.link.service.AssetLinkLocalService;
@@ -61,6 +62,7 @@ import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -164,6 +166,8 @@ import com.liferay.portal.kernel.model.WorkflowDefinitionLink;
 import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -184,14 +188,18 @@ import com.liferay.portal.kernel.settings.GroupServiceSettingsLocator;
 import com.liferay.portal.kernel.settings.ModifiableSettings;
 import com.liferay.portal.kernel.settings.Settings;
 import com.liferay.portal.kernel.settings.SettingsLocator;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DataGuard;
+import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.FeatureFlagTestUtil;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleThreadLocal;
@@ -640,6 +648,141 @@ public class BundleSiteInitializerTest {
 	}
 
 	@Test
+	public void testInitializeWithOtherCompanyFileEntry() throws Exception {
+		FileEntry fileEntry1 = _addFileEntry(
+			_group.getGroupId(), TestPropsValues.getUserId());
+
+		Company company = CompanyTestUtil.addCompany();
+
+		User adminUser = UserTestUtil.getAdminUser(company.getCompanyId());
+
+		File tempDir = FileUtil.createTempFolder();
+
+		try (SafeCloseable safeCloseable =
+				CompanyThreadLocal.setCompanyIdWithSafeCloseable(
+					company.getCompanyId());
+			ContextUserReplace contextUserReplace = new ContextUserReplace(
+				adminUser)) {
+
+			ServiceContextThreadLocal.pushServiceContext(_serviceContext);
+
+			try {
+				Group group = GroupTestUtil.addGroup(
+					company.getCompanyId(), adminUser.getUserId(),
+					GroupConstants.DEFAULT_PARENT_GROUP_ID);
+
+				FileEntry fileEntry2 = _addFileEntry(
+					group.getGroupId(), adminUser.getUserId());
+				FileEntry fileEntry3 = _addFileEntry(
+					group.getGroupId(), adminUser.getUserId());
+
+				File siteInitializerDir = new File(tempDir, "site-initializer");
+
+				siteInitializerDir.mkdirs();
+
+				File assetLinkEntriesFile = new File(
+					siteInitializerDir, "asset-link-entries.json");
+
+				FileUtil.write(
+					assetLinkEntriesFile,
+					JSONUtil.putAll(
+						JSONUtil.put(
+							"assetEntries",
+							JSONUtil.putAll(
+								JSONUtil.put(
+									"classNameId", DLFileEntry.class.getName()
+								).put(
+									"classPK", fileEntry1.getFileEntryId()
+								),
+								JSONUtil.put(
+									"classNameId", DLFileEntry.class.getName()
+								).put(
+									"classPK", fileEntry3.getFileEntryId()
+								))
+						).put(
+							"classNameId", DLFileEntry.class.getName()
+						).put(
+							"classPK", fileEntry2.getFileEntryId()
+						)
+					).toString());
+
+				SiteInitializer siteInitializer =
+					_siteInitializerFactory.create(siteInitializerDir, null);
+
+				siteInitializer.initialize(group.getGroupId());
+
+				List<AssetLink> assetLinks = _assetLinkLocalService.getLinks(
+					_portal.getClassNameId(DLFileEntry.class),
+					fileEntry1.getFileEntryId());
+
+				Assert.assertEquals(
+					assetLinks.toString(), 0, assetLinks.size());
+
+				AssetEntry assetEntry = _assetEntryLocalService.getEntry(
+					DLFileEntry.class.getName(), fileEntry3.getFileEntryId());
+
+				assetLinks = _assetLinkLocalService.getDirectLinks(
+					assetEntry.getEntryId());
+
+				Assert.assertEquals(
+					assetLinks.toString(), 1, assetLinks.size());
+
+				FileUtil.delete(assetLinkEntriesFile);
+
+				User user = UserTestUtil.addUser(company);
+
+				FileUtil.write(
+					new File(siteInitializerDir, "user-accounts.json"),
+					JSONUtil.putAll(
+						JSONUtil.put(
+							"emailAddress", user.getEmailAddress()
+						).put(
+							"externalReferenceCode",
+							user.getExternalReferenceCode()
+						).put(
+							"imageId", fileEntry1.getFileEntryId()
+						)
+					).toString());
+
+				siteInitializer = _siteInitializerFactory.create(
+					siteInitializerDir, null);
+
+				try (LogCapture logCapture =
+						LoggerTestUtil.configureLog4JLogger(
+							"com.liferay.site.initializer.extender.internal." +
+								"BundleSiteInitializer",
+							LoggerTestUtil.ERROR)) {
+
+					siteInitializer.initialize(group.getGroupId());
+
+					Assert.fail();
+				}
+				catch (InitializationException initializationException) {
+					PrincipalException.MustHavePermission mustHavePermission =
+						(PrincipalException.MustHavePermission)
+							initializationException.getCause();
+
+					Assert.assertEquals(
+						fileEntry1.getFileEntryId(),
+						mustHavePermission.resourceId);
+				}
+
+				user = _userLocalService.getUser(user.getUserId());
+
+				Assert.assertEquals(0, user.getPortraitId());
+			}
+			finally {
+				ServiceContextThreadLocal.popServiceContext();
+			}
+		}
+		finally {
+			FileUtil.deltree(tempDir);
+
+			_companyLocalService.deleteCompany(company);
+		}
+	}
+
+	@Test
 	public void testInitializeWithSystemVocabularyAfterDefaultLocaleChange()
 		throws Exception {
 
@@ -718,6 +861,17 @@ public class BundleSiteInitializerTest {
 		finally {
 			FileUtil.deltree(tempDir1);
 		}
+	}
+
+	private FileEntry _addFileEntry(long groupId, long userId)
+		throws Exception {
+
+		return _dlAppLocalService.addFileEntry(
+			null, userId, groupId, DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".png", ContentTypes.IMAGE_PNG,
+			FileUtil.getBytes(getClass(), "dependencies/portrait.png"), null,
+			null, null,
+			ServiceContextTestUtil.getServiceContext(groupId, userId));
 	}
 
 	private void _assertAccountGroupAssignments(
@@ -5146,6 +5300,9 @@ public class BundleSiteInitializerTest {
 	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Inject
+	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Inject
 	private AssetLinkLocalService _assetLinkLocalService;
 
 	@Inject
@@ -5222,6 +5379,9 @@ public class BundleSiteInitializerTest {
 
 	@Inject
 	private DepotEntryLocalService _depotEntryLocalService;
+
+	@Inject
+	private DLAppLocalService _dlAppLocalService;
 
 	@Inject
 	private DLFileEntryLocalService _dlFileEntryLocalService;
