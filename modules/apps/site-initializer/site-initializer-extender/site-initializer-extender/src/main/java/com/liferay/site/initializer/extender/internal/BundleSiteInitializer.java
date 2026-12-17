@@ -50,6 +50,7 @@ import com.liferay.document.library.kernel.model.DLFileEntryType;
 import com.liferay.document.library.kernel.model.DLFolder;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
+import com.liferay.document.library.kernel.service.DLAppServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryTypeLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
@@ -1531,7 +1532,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 				_portal.getClassNameId(jsonObject.getString("classNameId")),
 				jsonObject.getLong("classPK"));
 
-			if (assetEntry1 == null) {
+			if ((assetEntry1 == null) ||
+				(assetEntry1.getCompanyId() != serviceContext.getCompanyId())) {
+
 				continue;
 			}
 
@@ -1547,7 +1550,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 						assetEntryJSONObject.getString("classNameId")),
 					assetEntryJSONObject.getLong("classPK"));
 
-				if (assetEntry2 == null) {
+				if ((assetEntry2 == null) ||
+					(assetEntry2.getCompanyId() !=
+						serviceContext.getCompanyId())) {
+
 					continue;
 				}
 
@@ -5120,8 +5126,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 				serviceContext);
 
 			if (imageId > 0) {
-				FileEntry fileEntry = DLAppLocalServiceUtil.getFileEntry(
-					imageId);
+				FileEntry fileEntry = DLAppServiceUtil.getFileEntry(imageId);
 
 				_userLocalService.updatePortrait(
 					userId, FileUtil.getBytes(fileEntry.getContentStream()));
