@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.site.navigation.exception.InvalidSiteNavigationMenuItemOrderException;
 import com.liferay.site.navigation.exception.InvalidSiteNavigationMenuItemTypeException;
+import com.liferay.site.navigation.exception.NoSuchMenuException;
 import com.liferay.site.navigation.exception.SiteNavigationMenuItemNameException;
 import com.liferay.site.navigation.model.SiteNavigationMenu;
 import com.liferay.site.navigation.model.SiteNavigationMenuItem;
@@ -119,6 +120,8 @@ public class SiteNavigationMenuItemLocalServiceImpl
 		}
 
 		_validateName(name);
+
+		_checkSiteNavigationMenu(groupId, siteNavigationMenuId);
 
 		User user = _userLocalService.getUser(userId);
 
@@ -430,6 +433,8 @@ public class SiteNavigationMenuItemLocalServiceImpl
 			siteNavigationMenuItemPersistence.findByPrimaryKey(
 				siteNavigationMenuItemId);
 
+		_checkSiteNavigationMenu(groupId, siteNavigationMenuId);
+
 		siteNavigationMenuItem.setGroupId(groupId);
 		siteNavigationMenuItem.setUserId(userId);
 		siteNavigationMenuItem.setSiteNavigationMenuId(siteNavigationMenuId);
@@ -487,6 +492,21 @@ public class SiteNavigationMenuItemLocalServiceImpl
 			siteNavigationMenuItem.getSiteNavigationMenuId());
 
 		return siteNavigationMenuItem;
+	}
+
+	private void _checkSiteNavigationMenu(
+			long groupId, long siteNavigationMenuId)
+		throws PortalException {
+
+		SiteNavigationMenu siteNavigationMenu =
+			_siteNavigationMenuPersistence.fetchByPrimaryKey(
+				siteNavigationMenuId);
+
+		if ((siteNavigationMenu != null) &&
+			(siteNavigationMenu.getGroupId() != groupId)) {
+
+			throw new NoSuchMenuException();
+		}
 	}
 
 	private void _updateSiteNavigationMenuModifiedDate(
