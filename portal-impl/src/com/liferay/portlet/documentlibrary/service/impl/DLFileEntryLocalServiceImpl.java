@@ -372,22 +372,20 @@ public class DLFileEntryLocalServiceImpl
 	public DLFileVersion cancelCheckOut(long userId, long fileEntryId)
 		throws PortalException {
 
-		if (!isFileEntryCheckedOut(fileEntryId)) {
+		DLFileVersion dlFileVersion = _dlFileVersionPersistence.fetchByF_V(
+			fileEntryId, DLFileEntryConstants.PRIVATE_WORKING_COPY_VERSION);
+
+		if (dlFileVersion == null) {
 			return null;
 		}
 
-		DLFileEntry dlFileEntry = dlFileEntryPersistence.findByPrimaryKey(
-			fileEntryId);
-
 		try (SafeCloseable safeCloseable =
 				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
-					dlFileEntry.getCtCollectionId())) {
+					dlFileVersion.getCtCollectionId())) {
 
-			DLFileVersion dlFileVersion =
-				_dlFileVersionLocalService.getLatestFileVersion(
-					fileEntryId, false);
-
-			_removeFileVersion(dlFileEntry, dlFileVersion);
+			_removeFileVersion(
+				dlFileEntryPersistence.findByPrimaryKey(fileEntryId),
+				dlFileVersion);
 
 			return dlFileVersion;
 		}
