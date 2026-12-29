@@ -13,6 +13,7 @@ import com.liferay.change.tracking.model.CTEntry;
 import com.liferay.change.tracking.service.CTCollectionLocalService;
 import com.liferay.change.tracking.service.CTEntryLocalService;
 import com.liferay.change.tracking.service.CTProcessLocalService;
+import com.liferay.document.library.kernel.exception.DuplicateFileEntryException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFileVersion;
 import com.liferay.document.library.kernel.model.DLFolder;
@@ -22,6 +23,7 @@ import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileVersionLocalService;
 import com.liferay.document.library.kernel.service.DLFolderService;
+import com.liferay.document.library.kernel.store.DLStoreUtil;
 import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.model.FriendlyURLEntryLocalization;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
@@ -341,6 +343,10 @@ public class DLFileEntryCTTest {
 		fileEntry = _dlAppService.getFileEntry(fileEntry.getFileEntryId());
 
 		Assert.assertFalse(fileEntry.isCheckedOut());
+
+		// Duplicate title
+
+		_testUpdateFileEntryWithDuplicateTitle();
 	}
 
 	@Test
@@ -437,6 +443,44 @@ public class DLFileEntryCTTest {
 			Assert.assertTrue(
 				WebServerServlet.hasFiles(mockHttpServletRequest));
 		}
+	}
+
+	private void _testUpdateFileEntryWithDuplicateTitle() throws Exception {
+		FileEntry fileEntry1 = _addFileEntry();
+		FileEntry fileEntry2 = _addFileEntry();
+
+		try (SafeCloseable safeCloseable =
+				CTCollectionThreadLocal.setCTCollectionIdWithSafeCloseable(
+					_ctCollection.getCtCollectionId())) {
+
+			byte[] bytes = RandomTestUtil.randomBytes();
+
+			_dlAppService.updateFileEntry(
+				fileEntry2.getFileEntryId(), fileEntry2.getFileName(),
+				fileEntry2.getMimeType(), fileEntry1.getTitle(), null,
+				fileEntry2.getDescription(), StringPool.BLANK,
+				DLVersionNumberIncrease.MINOR, new ByteArrayInputStream(bytes),
+				bytes.length, fileEntry2.getDisplayDate(),
+				fileEntry2.getExpirationDate(), fileEntry2.getReviewDate(),
+				ServiceContextTestUtil.getServiceContext(
+					fileEntry2.getGroupId()));
+
+			Assert.fail();
+		}
+		catch (DuplicateFileEntryException duplicateFileEntryException) {
+			Assert.assertNotNull(duplicateFileEntryException);
+		}
+
+		FileVersion fileVersion = fileEntry2.getFileVersion();
+
+		DLFileVersion dlFileVersion = (DLFileVersion)fileVersion.getModel();
+
+		DLFileEntry dlFileEntry = (DLFileEntry)fileEntry2.getModel();
+
+		Assert.assertTrue(
+			DLStoreUtil.hasFile(
+				dlFileEntry.getCompanyId(), dlFileEntry.getDataRepositoryId(),
+				dlFileEntry.getName(), dlFileVersion.getStoreFileName()));
 	}
 
 	@Inject
