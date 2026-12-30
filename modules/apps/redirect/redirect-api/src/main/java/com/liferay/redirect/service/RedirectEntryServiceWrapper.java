@@ -29,27 +29,30 @@ public class RedirectEntryServiceWrapper
 
 	@Override
 	public com.liferay.redirect.model.RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
+			String externalReferenceCode, long groupId, String destinationURL,
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			int type, int userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
-			userAgent, serviceContext);
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			permanent, sourceURL, type, userAgent, serviceContext);
 	}
 
 	@Override
 	public com.liferay.redirect.model.RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, java.util.Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
+			String externalReferenceCode, long groupId, String destinationURL,
+			java.util.Date expirationDate, String groupBaseURL,
+			boolean permanent, String sourceURL,
 			boolean updateChainedRedirectEntries,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, groupBaseURL, permanent,
-			sourceURL, updateChainedRedirectEntries, serviceContext);
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			groupBaseURL, permanent, sourceURL, updateChainedRedirectEntries,
+			serviceContext);
 	}
 
 	@Override
@@ -66,6 +69,16 @@ public class RedirectEntryServiceWrapper
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.fetchRedirectEntry(redirectEntryId);
+	}
+
+	@Override
+	public com.liferay.redirect.model.RedirectEntry
+			fetchRedirectEntryByExternalReferenceCode(
+				String externalReferenceCode, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryService.fetchRedirectEntryByExternalReferenceCode(
+			externalReferenceCode, groupId);
 	}
 
 	/**
@@ -119,6 +132,16 @@ public class RedirectEntryServiceWrapper
 	}
 
 	@Override
+	public com.liferay.redirect.model.RedirectEntry
+			getRedirectEntryByExternalReferenceCode(
+				String externalReferenceCode, long groupId)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _redirectEntryService.getRedirectEntryByExternalReferenceCode(
+			externalReferenceCode, groupId);
+	}
+
+	@Override
 	public com.liferay.redirect.model.RedirectEntry updatePriority(
 			long redirectEntryId, int priority)
 		throws com.liferay.portal.kernel.exception.PortalException {
@@ -164,4 +187,4 @@ public class RedirectEntryServiceWrapper
 	private RedirectEntryService _redirectEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1243700880
+// LIFERAY-SERVICE-BUILDER-HASH:-1966885014

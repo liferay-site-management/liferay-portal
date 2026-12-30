@@ -1,6 +1,7 @@
 create table RedirectEntry (
 	mvccVersion LONG default 0 not null,
 	uuid_ VARCHAR(75) null,
+	externalReferenceCode VARCHAR(75) null,
 	redirectEntryId LONG not null primary key,
 	groupId LONG,
 	companyId LONG,

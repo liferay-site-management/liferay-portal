@@ -31,6 +31,7 @@ import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
+import com.liferay.redirect.exception.DuplicateRedirectEntryExternalReferenceCodeException;
 import com.liferay.redirect.exception.NoSuchEntryException;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.model.RedirectEntryTable;
@@ -48,6 +49,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.sql.DataSource;
@@ -777,6 +779,73 @@ public class RedirectEntryPersistenceImpl
 			finderCache, new Object[] {groupId, sourceURL, type, userAgent});
 	}
 
+	private UniquePersistenceFinder<RedirectEntry, NoSuchEntryException>
+		_uniquePersistenceFinderByERC_G;
+
+	/**
+	 * Returns the redirect entry where externalReferenceCode = &#63; and groupId = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the matching redirect entry
+	 * @throws NoSuchEntryException if a matching redirect entry could not be found
+	 */
+	@Override
+	public RedirectEntry findByERC_G(String externalReferenceCode, long groupId)
+		throws NoSuchEntryException {
+
+		return _uniquePersistenceFinderByERC_G.find(
+			finderCache, new Object[] {externalReferenceCode, groupId});
+	}
+
+	/**
+	 * Returns the redirect entry where externalReferenceCode = &#63; and groupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
+	 */
+	@Override
+	public RedirectEntry fetchByERC_G(
+		String externalReferenceCode, long groupId, boolean useFinderCache) {
+
+		return _uniquePersistenceFinderByERC_G.fetch(
+			finderCache, new Object[] {externalReferenceCode, groupId},
+			useFinderCache);
+	}
+
+	/**
+	 * Removes the redirect entry where externalReferenceCode = &#63; and groupId = &#63; from the database.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the redirect entry that was removed
+	 */
+	@Override
+	public RedirectEntry removeByERC_G(
+			String externalReferenceCode, long groupId)
+		throws NoSuchEntryException {
+
+		RedirectEntry redirectEntry = findByERC_G(
+			externalReferenceCode, groupId);
+
+		return remove(redirectEntry);
+	}
+
+	/**
+	 * Returns the number of redirect entries where externalReferenceCode = &#63; and groupId = &#63;.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the number of matching redirect entries
+	 */
+	@Override
+	public int countByERC_G(String externalReferenceCode, long groupId) {
+		return _uniquePersistenceFinderByERC_G.count(
+			finderCache, new Object[] {externalReferenceCode, groupId});
+	}
+
 	public RedirectEntryPersistenceImpl() {
 		Map<String, String> dbColumnNames = new HashMap<String, String>();
 
@@ -888,6 +957,72 @@ public class RedirectEntryPersistenceImpl
 			String uuid = PortalUUIDUtil.generate();
 
 			redirectEntry.setUuid(uuid);
+		}
+
+		if (Validator.isNull(redirectEntry.getExternalReferenceCode())) {
+			redirectEntry.setExternalReferenceCode(redirectEntry.getUuid());
+		}
+		else {
+			if (!Objects.equals(
+					redirectEntry.getUuid(),
+					redirectEntry.getExternalReferenceCode()) &&
+				!Objects.equals(
+					redirectEntryModelImpl.getColumnOriginalValue(
+						"externalReferenceCode"),
+					redirectEntry.getExternalReferenceCode())) {
+
+				long userId = GetterUtil.getLong(
+					PrincipalThreadLocal.getName());
+
+				if (userId > 0) {
+					long companyId = redirectEntry.getCompanyId();
+
+					long groupId = redirectEntry.getGroupId();
+
+					long classPK = 0;
+
+					if (!isNew) {
+						classPK = redirectEntry.getPrimaryKey();
+					}
+
+					try {
+						redirectEntry.setExternalReferenceCode(
+							SanitizerUtil.sanitize(
+								companyId, groupId, userId,
+								RedirectEntry.class.getName(), classPK,
+								ContentTypes.TEXT_HTML, Sanitizer.MODE_ALL,
+								redirectEntry.getExternalReferenceCode(),
+								null));
+					}
+					catch (SanitizerException sanitizerException) {
+						throw new SystemException(sanitizerException);
+					}
+				}
+			}
+
+			RedirectEntry ercRedirectEntry = fetchByERC_G(
+				redirectEntry.getExternalReferenceCode(),
+				redirectEntry.getGroupId());
+
+			if (isNew) {
+				if (ercRedirectEntry != null) {
+					throw new DuplicateRedirectEntryExternalReferenceCodeException(
+						"Duplicate redirect entry with external reference code " +
+							redirectEntry.getExternalReferenceCode() +
+								" and group " + redirectEntry.getGroupId());
+				}
+			}
+			else {
+				if ((ercRedirectEntry != null) &&
+					(redirectEntry.getRedirectEntryId() !=
+						ercRedirectEntry.getRedirectEntryId())) {
+
+					throw new DuplicateRedirectEntryExternalReferenceCodeException(
+						"Duplicate redirect entry with external reference code " +
+							redirectEntry.getExternalReferenceCode() +
+								" and group " + redirectEntry.getGroupId());
+				}
+			}
 		}
 
 		ServiceContext serviceContext =
@@ -1222,6 +1357,23 @@ public class RedirectEntryPersistenceImpl
 				"redirectEntry.", "userAgent", FinderColumn.Type.INTEGER, "=",
 				true, true, RedirectEntry::getUserAgent));
 
+		_uniquePersistenceFinderByERC_G = new UniquePersistenceFinder<>(
+			this,
+			createUniqueFinderPath(
+				FINDER_CLASS_NAME_ENTITY, "fetchByERC_G",
+				new String[] {String.class.getName(), Long.class.getName()},
+				new String[] {"externalReferenceCode", "groupId"}, 0, 1, false,
+				convertNullFunction(RedirectEntry::getExternalReferenceCode),
+				RedirectEntry::getGroupId),
+			_SQL_SELECT_REDIRECTENTRY_WHERE, "",
+			new FinderColumn<>(
+				"redirectEntry.", "externalReferenceCode",
+				FinderColumn.Type.STRING, "=", true, true,
+				RedirectEntry::getExternalReferenceCode),
+			new FinderColumn<>(
+				"redirectEntry.", "groupId", FinderColumn.Type.LONG, "=", true,
+				true, RedirectEntry::getGroupId));
+
 		RedirectEntryUtil.setPersistence(this);
 	}
 
@@ -1285,4 +1437,4 @@ public class RedirectEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2037318115
+// LIFERAY-SERVICE-BUILDER-HASH:-1224347704

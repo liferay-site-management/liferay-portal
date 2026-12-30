@@ -66,20 +66,6 @@ public interface RedirectEntryLocalService
 			RedirectEntry entry, ModelPermissions modelPermissions)
 		throws PortalException;
 
-	@Indexable(type = IndexableType.REINDEX)
-	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
-			ServiceContext serviceContext)
-		throws PortalException;
-
-	@Indexable(type = IndexableType.REINDEX)
-	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
-		throws PortalException;
-
 	/**
 	 * Adds the redirect entry to the database. Also notifies the appropriate model listeners.
 	 *
@@ -92,6 +78,21 @@ public interface RedirectEntryLocalService
 	 */
 	@Indexable(type = IndexableType.REINDEX)
 	public RedirectEntry addRedirectEntry(RedirectEntry redirectEntry);
+
+	@Indexable(type = IndexableType.REINDEX)
+	public RedirectEntry addRedirectEntry(
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL, int type,
+			int userAgent, ServiceContext serviceContext)
+		throws PortalException;
+
+	@Indexable(type = IndexableType.REINDEX)
+	public RedirectEntry addRedirectEntry(
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
+		throws PortalException;
 
 	/**
 	 * @throws PortalException
@@ -229,6 +230,10 @@ public interface RedirectEntryLocalService
 	public RedirectEntry fetchRedirectEntry(
 		long groupId, String sourceURL, boolean updateLastOccurrenceDate);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public RedirectEntry fetchRedirectEntryByExternalReferenceCode(
+		String externalReferenceCode, long groupId);
+
 	/**
 	 * Returns the redirect entry matching the UUID and group.
 	 *
@@ -338,6 +343,11 @@ public interface RedirectEntryLocalService
 	public RedirectEntry getRedirectEntry(long redirectEntryId)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public RedirectEntry getRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException;
+
 	/**
 	 * Returns the redirect entry matching the UUID and group.
 	 *
@@ -381,4 +391,4 @@ public interface RedirectEntryLocalService
 	public RedirectEntry updateRedirectEntry(RedirectEntry redirectEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1291533199
+// LIFERAY-SERVICE-BUILDER-HASH:-139794916

@@ -46,15 +46,16 @@ public interface RedirectEntryService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.redirect.service.impl.RedirectEntryServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the redirect entry remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link RedirectEntryServiceUtil} if injection and service tracking are not available.
 	 */
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL, int type,
+			int userAgent, ServiceContext serviceContext)
 		throws PortalException;
 
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 	public RedirectEntry deleteRedirectEntry(long redirectEntryId)
@@ -62,6 +63,11 @@ public interface RedirectEntryService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public RedirectEntry fetchRedirectEntry(long redirectEntryId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public RedirectEntry fetchRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
 		throws PortalException;
 
 	/**
@@ -90,6 +96,11 @@ public interface RedirectEntryService extends BaseService {
 	public int getRedirectEntriesCount(long groupId, int type)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public RedirectEntry getRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException;
+
 	public RedirectEntry updatePriority(long redirectEntryId, int priority)
 		throws PortalException;
 
@@ -105,4 +116,4 @@ public interface RedirectEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1469831327
+// LIFERAY-SERVICE-BUILDER-HASH:929199245

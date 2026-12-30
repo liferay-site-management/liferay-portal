@@ -36,6 +36,7 @@ public class RedirectEntryWrapper
 
 		attributes.put("mvccVersion", getMvccVersion());
 		attributes.put("uuid", getUuid());
+		attributes.put("externalReferenceCode", getExternalReferenceCode());
 		attributes.put("redirectEntryId", getRedirectEntryId());
 		attributes.put("groupId", getGroupId());
 		attributes.put("companyId", getCompanyId());
@@ -67,6 +68,13 @@ public class RedirectEntryWrapper
 
 		if (uuid != null) {
 			setUuid(uuid);
+		}
+
+		String externalReferenceCode = (String)attributes.get(
+			"externalReferenceCode");
+
+		if (externalReferenceCode != null) {
+			setExternalReferenceCode(externalReferenceCode);
 		}
 
 		Long redirectEntryId = (Long)attributes.get("redirectEntryId");
@@ -203,6 +211,16 @@ public class RedirectEntryWrapper
 	@Override
 	public Date getExpirationDate() {
 		return model.getExpirationDate();
+	}
+
+	/**
+	 * Returns the external reference code of this redirect entry.
+	 *
+	 * @return the external reference code of this redirect entry
+	 */
+	@Override
+	public String getExternalReferenceCode() {
+		return model.getExternalReferenceCode();
 	}
 
 	/**
@@ -411,6 +429,16 @@ public class RedirectEntryWrapper
 	}
 
 	/**
+	 * Sets the external reference code of this redirect entry.
+	 *
+	 * @param externalReferenceCode the external reference code of this redirect entry
+	 */
+	@Override
+	public void setExternalReferenceCode(String externalReferenceCode) {
+		model.setExternalReferenceCode(externalReferenceCode);
+	}
+
+	/**
 	 * Sets the group ID of this redirect entry.
 	 *
 	 * @param groupId the group ID of this redirect entry
@@ -576,4 +604,4 @@ public class RedirectEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-243776110
+// LIFERAY-SERVICE-BUILDER-HASH:687244702

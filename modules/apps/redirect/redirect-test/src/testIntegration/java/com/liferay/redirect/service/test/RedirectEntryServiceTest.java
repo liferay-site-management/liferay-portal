@@ -24,6 +24,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.redirect.constants.RedirectConstants;
 import com.liferay.redirect.constants.RedirectEntryConstants;
+import com.liferay.redirect.exception.NoSuchEntryException;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryService;
 import com.liferay.redirect.test.util.RedirectTestUtil;
@@ -67,8 +68,8 @@ public class RedirectEntryServiceTest {
 					ActionKeys.ADD_ENTRY);
 
 				_redirectEntry = _redirectEntryService.addRedirectEntry(
-					_group.getGroupId(), "destinationURL", null, "groupBaseURL",
-					false, "sourceURL", false,
+					null, _group.getGroupId(), "destinationURL", null,
+					"groupBaseURL", false, "sourceURL", false,
 					ServiceContextTestUtil.getServiceContext());
 
 				Assert.assertNotNull(_redirectEntry);
@@ -87,7 +88,7 @@ public class RedirectEntryServiceTest {
 		throws Exception {
 
 		_destinationRedirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "groupBaseURL/sourceurl", null, false,
+			null, _group.getGroupId(), "groupBaseURL/sourceurl", null, false,
 			"destinationsourceurl", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
@@ -101,8 +102,8 @@ public class RedirectEntryServiceTest {
 					ActionKeys.ADD_ENTRY);
 
 				_redirectEntry = _redirectEntryService.addRedirectEntry(
-					_group.getGroupId(), "destinationURL", null, "groupBaseURL",
-					false, "sourceurl", true,
+					null, _group.getGroupId(), "destinationURL", null,
+					"groupBaseURL", false, "sourceurl", true,
 					ServiceContextTestUtil.getServiceContext());
 			});
 	}
@@ -114,7 +115,7 @@ public class RedirectEntryServiceTest {
 				Assert.assertThrows(
 					PrincipalException.MustHavePermission.class,
 					() -> _redirectEntryService.addRedirectEntry(
-						_group.getGroupId(), "destinationURL", null,
+						null, _group.getGroupId(), "destinationURL", null,
 						"groupBaseURL", false, "sourceURL", false,
 						ServiceContextTestUtil.getServiceContext()));
 				Assert.assertThrows(
@@ -126,8 +127,8 @@ public class RedirectEntryServiceTest {
 	@Test
 	public void testDeleteRedirectEntryWithPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -150,8 +151,8 @@ public class RedirectEntryServiceTest {
 	@Test(expected = PrincipalException.MustHavePermission.class)
 	public void testDeleteRedirectEntryWithoutPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -161,10 +162,51 @@ public class RedirectEntryServiceTest {
 	}
 
 	@Test
+	public void testFetchRedirectEntryByExternalReferenceCodeWithPermissions()
+		throws Exception {
+
+		_redirectEntry = _addPatternRedirectEntry();
+
+		RedirectTestUtil.withRegularUser(
+			(user, role) -> {
+				RoleTestUtil.addResourcePermission(
+					role, RedirectEntry.class.getName(),
+					ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(TestPropsValues.getCompanyId()),
+					ActionKeys.VIEW);
+
+				Assert.assertNull(
+					_redirectEntryService.
+						fetchRedirectEntryByExternalReferenceCode(
+							RandomTestUtil.randomString(),
+							_group.getGroupId()));
+				Assert.assertEquals(
+					_redirectEntry,
+					_redirectEntryService.
+						fetchRedirectEntryByExternalReferenceCode(
+							_redirectEntry.getExternalReferenceCode(),
+							_group.getGroupId()));
+			});
+	}
+
+	@Test(expected = PrincipalException.MustHavePermission.class)
+	public void testFetchRedirectEntryByExternalReferenceCodeWithoutPermissions()
+		throws Exception {
+
+		_redirectEntry = _addPatternRedirectEntry();
+
+		RedirectTestUtil.withRegularUser(
+			(user, role) ->
+				_redirectEntryService.fetchRedirectEntryByExternalReferenceCode(
+					_redirectEntry.getExternalReferenceCode(),
+					_group.getGroupId()));
+	}
+
+	@Test
 	public void testFetchRedirectEntryWithPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -185,8 +227,8 @@ public class RedirectEntryServiceTest {
 	@Test(expected = PrincipalException.MustHavePermission.class)
 	public void testFetchRedirectEntryWithoutPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -200,8 +242,8 @@ public class RedirectEntryServiceTest {
 		_addPatternRedirectEntry();
 
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -230,8 +272,8 @@ public class RedirectEntryServiceTest {
 		throws Exception {
 
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -243,8 +285,8 @@ public class RedirectEntryServiceTest {
 	@Test
 	public void testGetRedirectEntriesWithPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -280,8 +322,8 @@ public class RedirectEntryServiceTest {
 		_addPatternRedirectEntry();
 
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -299,6 +341,49 @@ public class RedirectEntryServiceTest {
 						RedirectEntryConstants.TYPE_PATTERN, QueryUtil.ALL_POS,
 						QueryUtil.ALL_POS, null));
 			});
+	}
+
+	@Test
+	public void testGetRedirectEntryByExternalReferenceCodeWithPermissions()
+		throws Exception {
+
+		_redirectEntry = _addPatternRedirectEntry();
+
+		RedirectTestUtil.withRegularUser(
+			(user, role) -> {
+				RoleTestUtil.addResourcePermission(
+					role, RedirectEntry.class.getName(),
+					ResourceConstants.SCOPE_COMPANY,
+					String.valueOf(TestPropsValues.getCompanyId()),
+					ActionKeys.VIEW);
+
+				Assert.assertThrows(
+					NoSuchEntryException.class,
+					() ->
+						_redirectEntryService.
+							getRedirectEntryByExternalReferenceCode(
+								RandomTestUtil.randomString(),
+								_group.getGroupId()));
+				Assert.assertEquals(
+					_redirectEntry,
+					_redirectEntryService.
+						getRedirectEntryByExternalReferenceCode(
+							_redirectEntry.getExternalReferenceCode(),
+							_group.getGroupId()));
+			});
+	}
+
+	@Test(expected = PrincipalException.MustHavePermission.class)
+	public void testGetRedirectEntryByExternalReferenceCodeWithoutPermissions()
+		throws Exception {
+
+		_redirectEntry = _addPatternRedirectEntry();
+
+		RedirectTestUtil.withRegularUser(
+			(user, role) ->
+				_redirectEntryService.getRedirectEntryByExternalReferenceCode(
+					_redirectEntry.getExternalReferenceCode(),
+					_group.getGroupId()));
 	}
 
 	@Test
@@ -334,8 +419,8 @@ public class RedirectEntryServiceTest {
 	@Test
 	public void testUpdateRedirectEntryWithPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -376,7 +461,7 @@ public class RedirectEntryServiceTest {
 		throws Exception {
 
 		_destinationRedirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "groupBaseURL/sourceurl", null, false,
+			null, _group.getGroupId(), "groupBaseURL/sourceurl", null, false,
 			"destinationsourceurl", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
@@ -390,7 +475,7 @@ public class RedirectEntryServiceTest {
 					ActionKeys.ADD_ENTRY);
 
 				_redirectEntry = _redirectEntryService.addRedirectEntry(
-					_group.getGroupId(), "destinationURL", null, false,
+					null, _group.getGroupId(), "destinationURL", null, false,
 					RandomTestUtil.randomString(),
 					RedirectEntryConstants.TYPE_ALIAS,
 					RedirectEntryConstants.USER_AGENT_ALL,
@@ -406,8 +491,8 @@ public class RedirectEntryServiceTest {
 	@Test
 	public void testUpdateRedirectEntryWithoutPermissions() throws Exception {
 		_redirectEntry = _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), "destinationURL", null, false, "sourceURL",
-			RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), "destinationURL", null, false,
+			"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -437,8 +522,9 @@ public class RedirectEntryServiceTest {
 
 	private RedirectEntry _addPatternRedirectEntry() throws Exception {
 		return _redirectEntryService.addRedirectEntry(
-			_group.getGroupId(), RandomTestUtil.randomString(), null, false,
-			RandomTestUtil.randomString(), RedirectEntryConstants.TYPE_PATTERN,
+			null, _group.getGroupId(), RandomTestUtil.randomString(), null,
+			false, RandomTestUtil.randomString(),
+			RedirectEntryConstants.TYPE_PATTERN,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 	}

@@ -42,24 +42,25 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL, int type,
+			int userAgent, ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
 			getPermissionChecker(), groupId, ActionKeys.ADD_ENTRY);
 
 		return redirectEntryLocalService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
-			userAgent, serviceContext);
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			permanent, sourceURL, type, userAgent, serviceContext);
 	}
 
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_portletResourcePermission.check(
@@ -70,8 +71,9 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 		}
 
 		return redirectEntryLocalService.addRedirectEntry(
-			groupId, destinationURL, expirationDate, groupBaseURL, permanent,
-			sourceURL, updateChainedRedirectEntries, serviceContext);
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			groupBaseURL, permanent, sourceURL, updateChainedRedirectEntries,
+			serviceContext);
 	}
 
 	@Override
@@ -90,6 +92,22 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 		RedirectEntry redirectEntry =
 			redirectEntryPersistence.fetchByPrimaryKey(redirectEntryId);
+
+		if (redirectEntry != null) {
+			_redirectEntryModelResourcePermission.check(
+				getPermissionChecker(), redirectEntry, ActionKeys.VIEW);
+		}
+
+		return redirectEntry;
+	}
+
+	@Override
+	public RedirectEntry fetchRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		RedirectEntry redirectEntry = redirectEntryPersistence.fetchByERC_G(
+			externalReferenceCode, groupId);
 
 		if (redirectEntry != null) {
 			_redirectEntryModelResourcePermission.check(
@@ -137,6 +155,20 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 		_checkPermission(groupId);
 
 		return redirectEntryPersistence.countByG_T(groupId, type);
+	}
+
+	@Override
+	public RedirectEntry getRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		RedirectEntry redirectEntry = redirectEntryPersistence.findByERC_G(
+			externalReferenceCode, groupId);
+
+		_redirectEntryModelResourcePermission.check(
+			getPermissionChecker(), redirectEntry, ActionKeys.VIEW);
+
+		return redirectEntry;
 	}
 
 	@Override

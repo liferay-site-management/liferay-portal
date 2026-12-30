@@ -9,6 +9,7 @@ import com.liferay.portal.configuration.upgrade.PrefsPropsToConfigurationUpgrade
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.upgrade.BaseExternalReferenceCodeUpgradeProcess;
 import com.liferay.portal.kernel.upgrade.DummyUpgradeProcess;
 import com.liferay.portal.kernel.upgrade.UpgradeProcessFactory;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
@@ -71,6 +72,17 @@ public class RedirectServiceUpgradeStepRegistrator
 			new RedirectEntryUpgradeProcess(
 				_configurationAdmin, _groupLocalService, _resourceLocalService,
 				_userLocalService));
+
+		registry.register(
+			"3.1.1", "3.2.0",
+			new BaseExternalReferenceCodeUpgradeProcess() {
+
+				@Override
+				protected String[] getTableNames() {
+					return new String[] {"RedirectEntry"};
+				}
+
+			});
 	}
 
 	@Reference

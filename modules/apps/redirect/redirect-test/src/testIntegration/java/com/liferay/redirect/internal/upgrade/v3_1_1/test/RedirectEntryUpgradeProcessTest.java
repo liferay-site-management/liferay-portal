@@ -91,8 +91,8 @@ public class RedirectEntryUpgradeProcessTest {
 	public void testUpgrade() throws Exception {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
-				_group.getGroupId(), RandomTestUtil.randomString(), null, false,
-				RandomTestUtil.randomString(),
+				null, _group.getGroupId(), RandomTestUtil.randomString(), null,
+				false, RandomTestUtil.randomString(),
 				RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));

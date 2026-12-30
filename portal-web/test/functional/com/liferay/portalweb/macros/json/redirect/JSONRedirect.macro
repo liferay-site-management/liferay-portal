@@ -41,6 +41,7 @@ definition {
 		var curl = '''
 			${portalURL}/api/jsonws/redirect.redirectentry/add-redirect-entry \
 				-u ${userEmailAddress}:${userPassword} \
+				-d externalReferenceCode= \
 				-d groupId=${groupId} \
 				-d destinationURL=${destinationURL} \
 				-d expirationDate=${expirationDate} \

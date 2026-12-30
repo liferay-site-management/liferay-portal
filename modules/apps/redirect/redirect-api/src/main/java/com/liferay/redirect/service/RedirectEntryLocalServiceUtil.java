@@ -54,29 +54,6 @@ public class RedirectEntryLocalServiceUtil {
 		getService().addEntryResources(entry, modelPermissions);
 	}
 
-	public static RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		return getService().addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL, type,
-			userAgent, serviceContext);
-	}
-
-	public static RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, java.util.Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws PortalException {
-
-		return getService().addRedirectEntry(
-			groupId, destinationURL, expirationDate, groupBaseURL, permanent,
-			sourceURL, updateChainedRedirectEntries, serviceContext);
-	}
-
 	/**
 	 * Adds the redirect entry to the database. Also notifies the appropriate model listeners.
 	 *
@@ -89,6 +66,32 @@ public class RedirectEntryLocalServiceUtil {
 	 */
 	public static RedirectEntry addRedirectEntry(RedirectEntry redirectEntry) {
 		return getService().addRedirectEntry(redirectEntry);
+	}
+
+	public static RedirectEntry addRedirectEntry(
+			String externalReferenceCode, long groupId, String destinationURL,
+			java.util.Date expirationDate, boolean permanent, String sourceURL,
+			int type, int userAgent,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext)
+		throws PortalException {
+
+		return getService().addRedirectEntry(
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			permanent, sourceURL, type, userAgent, serviceContext);
+	}
+
+	public static RedirectEntry addRedirectEntry(
+			String externalReferenceCode, long groupId, String destinationURL,
+			java.util.Date expirationDate, String groupBaseURL,
+			boolean permanent, String sourceURL,
+			boolean updateChainedRedirectEntries,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext)
+		throws PortalException {
+
+		return getService().addRedirectEntry(
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			groupBaseURL, permanent, sourceURL, updateChainedRedirectEntries,
+			serviceContext);
 	}
 
 	/**
@@ -263,6 +266,13 @@ public class RedirectEntryLocalServiceUtil {
 			groupId, sourceURL, updateLastOccurrenceDate);
 	}
 
+	public static RedirectEntry fetchRedirectEntryByExternalReferenceCode(
+		String externalReferenceCode, long groupId) {
+
+		return getService().fetchRedirectEntryByExternalReferenceCode(
+			externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the redirect entry matching the UUID and group.
 	 *
@@ -404,6 +414,14 @@ public class RedirectEntryLocalServiceUtil {
 		return getService().getRedirectEntry(redirectEntryId);
 	}
 
+	public static RedirectEntry getRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		return getService().getRedirectEntryByExternalReferenceCode(
+			externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the redirect entry matching the UUID and group.
 	 *
@@ -475,4 +493,4 @@ public class RedirectEntryLocalServiceUtil {
 			RedirectEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1769295511
+// LIFERAY-SERVICE-BUILDER-HASH:-814096647

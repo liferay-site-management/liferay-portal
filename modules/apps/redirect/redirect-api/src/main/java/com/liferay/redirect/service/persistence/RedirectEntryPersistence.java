@@ -529,6 +529,48 @@ public interface RedirectEntryPersistence
 		long groupId, String sourceURL, int type, int userAgent);
 
 	/**
+	 * Returns the redirect entry where externalReferenceCode = &#63; and groupId = &#63; or throws a <code>NoSuchEntryException</code> if it could not be found.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the matching redirect entry
+	 * @throws NoSuchEntryException if a matching redirect entry could not be found
+	 */
+	public RedirectEntry findByERC_G(String externalReferenceCode, long groupId)
+		throws NoSuchEntryException;
+
+	/**
+	 * Returns the redirect entry where externalReferenceCode = &#63; and groupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
+	 */
+	public RedirectEntry fetchByERC_G(
+		String externalReferenceCode, long groupId, boolean useFinderCache);
+
+	/**
+	 * Removes the redirect entry where externalReferenceCode = &#63; and groupId = &#63; from the database.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the redirect entry that was removed
+	 */
+	public RedirectEntry removeByERC_G(
+			String externalReferenceCode, long groupId)
+		throws NoSuchEntryException;
+
+	/**
+	 * Returns the number of redirect entries where externalReferenceCode = &#63; and groupId = &#63;.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the number of matching redirect entries
+	 */
+	public int countByERC_G(String externalReferenceCode, long groupId);
+
+	/**
 	 * Creates a new redirect entry with the primary key. Does not add the redirect entry to the database.
 	 *
 	 * @param redirectEntryId the primary key for the new redirect entry
@@ -590,6 +632,19 @@ public interface RedirectEntryPersistence
 		long groupId, String sourceURL, int type, int userAgent) {
 
 		return fetchByG_S_T_U(groupId, sourceURL, type, userAgent, true);
+	}
+
+	/**
+	 * Returns the redirect entry where externalReferenceCode = &#63; and groupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param externalReferenceCode the external reference code
+	 * @param groupId the group ID
+	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
+	 */
+	public default RedirectEntry fetchByERC_G(
+		String externalReferenceCode, long groupId) {
+
+		return fetchByERC_G(externalReferenceCode, groupId, true);
 	}
 
 	/**
@@ -968,4 +1023,4 @@ public interface RedirectEntryPersistence
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:272193
+// LIFERAY-SERVICE-BUILDER-HASH:-571571574

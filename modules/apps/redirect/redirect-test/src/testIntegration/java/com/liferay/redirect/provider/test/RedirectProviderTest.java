@@ -81,8 +81,8 @@ public class RedirectProviderTest {
 
 		RedirectEntry redirectEntry3 =
 			_redirectEntryLocalService.addRedirectEntry(
-				_group.getGroupId(), "/alias", null, false, "blog/2020/post",
-				RedirectEntryConstants.TYPE_ALIAS,
+				null, _group.getGroupId(), "/alias", null, false,
+				"blog/2020/post", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
@@ -102,7 +102,7 @@ public class RedirectProviderTest {
 		throws Exception {
 
 		return _redirectEntryLocalService.addRedirectEntry(
-			_group.getGroupId(), destinationURL, null, false, sourceURL,
+			null, _group.getGroupId(), destinationURL, null, false, sourceURL,
 			RedirectEntryConstants.TYPE_PATTERN,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));

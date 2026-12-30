@@ -258,6 +258,23 @@ public abstract class RedirectEntryLocalServiceBaseImpl
 		return redirectEntryPersistence.fetchByUUID_G(uuid, groupId);
 	}
 
+	@Override
+	public RedirectEntry fetchRedirectEntryByExternalReferenceCode(
+		String externalReferenceCode, long groupId) {
+
+		return redirectEntryPersistence.fetchByERC_G(
+			externalReferenceCode, groupId);
+	}
+
+	@Override
+	public RedirectEntry getRedirectEntryByExternalReferenceCode(
+			String externalReferenceCode, long groupId)
+		throws PortalException {
+
+		return redirectEntryPersistence.findByERC_G(
+			externalReferenceCode, groupId);
+	}
+
 	/**
 	 * Returns the redirect entry with the primary key.
 	 *
@@ -590,4 +607,4 @@ public abstract class RedirectEntryLocalServiceBaseImpl
 		RedirectEntryLocalServiceBaseImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1633563012
+// LIFERAY-SERVICE-BUILDER-HASH:156020191

@@ -28,6 +28,7 @@ import com.liferay.portal.security.permission.SimplePermissionChecker;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PersistenceTestRule;
 import com.liferay.portal.test.rule.TransactionalTestRule;
+import com.liferay.redirect.exception.DuplicateRedirectEntryExternalReferenceCodeException;
 import com.liferay.redirect.exception.NoSuchEntryException;
 import com.liferay.redirect.model.RedirectEntry;
 import com.liferay.redirect.service.RedirectEntryLocalServiceUtil;
@@ -119,6 +120,9 @@ public class RedirectEntryPersistenceTest {
 
 		newRedirectEntry.setUuid(RandomTestUtil.randomString());
 
+		newRedirectEntry.setExternalReferenceCode(
+			RandomTestUtil.randomString());
+
 		newRedirectEntry.setGroupId(RandomTestUtil.nextLong());
 
 		newRedirectEntry.setCompanyId(RandomTestUtil.nextLong());
@@ -159,6 +163,9 @@ public class RedirectEntryPersistenceTest {
 			newRedirectEntry.getMvccVersion());
 		Assert.assertEquals(
 			existingRedirectEntry.getUuid(), newRedirectEntry.getUuid());
+		Assert.assertEquals(
+			existingRedirectEntry.getExternalReferenceCode(),
+			newRedirectEntry.getExternalReferenceCode());
 		Assert.assertEquals(
 			existingRedirectEntry.getRedirectEntryId(),
 			newRedirectEntry.getRedirectEntryId());
@@ -202,6 +209,26 @@ public class RedirectEntryPersistenceTest {
 		Assert.assertEquals(
 			existingRedirectEntry.getUserAgent(),
 			newRedirectEntry.getUserAgent());
+	}
+
+	@Test(expected = DuplicateRedirectEntryExternalReferenceCodeException.class)
+	public void testUpdateWithExistingExternalReferenceCode() throws Exception {
+		RedirectEntry redirectEntry = addRedirectEntry();
+
+		RedirectEntry newRedirectEntry = addRedirectEntry();
+
+		newRedirectEntry.setGroupId(redirectEntry.getGroupId());
+
+		newRedirectEntry = _persistence.update(newRedirectEntry);
+
+		Session session = _persistence.getCurrentSession();
+
+		session.evict(newRedirectEntry);
+
+		newRedirectEntry.setExternalReferenceCode(
+			redirectEntry.getExternalReferenceCode());
+
+		_persistence.update(newRedirectEntry);
 	}
 
 	@Test
@@ -267,6 +294,15 @@ public class RedirectEntryPersistenceTest {
 	}
 
 	@Test
+	public void testCountByERC_G() throws Exception {
+		_persistence.countByERC_G("", RandomTestUtil.nextLong());
+
+		_persistence.countByERC_G("null", 0L);
+
+		_persistence.countByERC_G((String)null, 0L);
+	}
+
+	@Test
 	public void testFindByPrimaryKeyExisting() throws Exception {
 		RedirectEntry newRedirectEntry = addRedirectEntry();
 
@@ -316,11 +352,12 @@ public class RedirectEntryPersistenceTest {
 	protected OrderByComparator<RedirectEntry> getOrderByComparator() {
 		return OrderByComparatorFactoryUtil.create(
 			"RedirectEntry", "mvccVersion", true, "uuid", true,
-			"redirectEntryId", true, "groupId", true, "companyId", true,
-			"userId", true, "userName", true, "createDate", true,
-			"modifiedDate", true, "destinationURL", true, "expirationDate",
-			true, "lastOccurrenceDate", true, "permanent", true, "priority",
-			true, "sourceURL", true, "type", true, "userAgent", true);
+			"externalReferenceCode", true, "redirectEntryId", true, "groupId",
+			true, "companyId", true, "userId", true, "userName", true,
+			"createDate", true, "modifiedDate", true, "destinationURL", true,
+			"expirationDate", true, "lastOccurrenceDate", true, "permanent",
+			true, "priority", true, "sourceURL", true, "type", true,
+			"userAgent", true);
 	}
 
 	@Test
@@ -618,6 +655,17 @@ public class RedirectEntryPersistenceTest {
 			ReflectionTestUtil.<Integer>invoke(
 				redirectEntry, "getColumnOriginalValue",
 				new Class<?>[] {String.class}, "userAgent"));
+
+		Assert.assertEquals(
+			redirectEntry.getExternalReferenceCode(),
+			ReflectionTestUtil.invoke(
+				redirectEntry, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "externalReferenceCode"));
+		Assert.assertEquals(
+			Long.valueOf(redirectEntry.getGroupId()),
+			ReflectionTestUtil.<Long>invoke(
+				redirectEntry, "getColumnOriginalValue",
+				new Class<?>[] {String.class}, "groupId"));
 	}
 
 	protected RedirectEntry addRedirectEntry() throws Exception {
@@ -626,6 +674,8 @@ public class RedirectEntryPersistenceTest {
 		RedirectEntry redirectEntry = _persistence.create(pk);
 
 		redirectEntry.setUuid(RandomTestUtil.randomString());
+
+		redirectEntry.setExternalReferenceCode(RandomTestUtil.randomString());
 
 		redirectEntry.setGroupId(RandomTestUtil.nextLong());
 
@@ -666,4 +716,4 @@ public class RedirectEntryPersistenceTest {
 	private ClassLoader _dynamicQueryClassLoader;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:916182589
+// LIFERAY-SERVICE-BUILDER-HASH:1772777121

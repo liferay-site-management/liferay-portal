@@ -93,9 +93,9 @@ public class RedirectEntryLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, int userAgent,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, boolean permanent, String sourceURL, int type,
+			int userAgent, ServiceContext serviceContext)
 		throws PortalException {
 
 		if ((type == RedirectEntryConstants.TYPE_PATTERN) &&
@@ -114,6 +114,7 @@ public class RedirectEntryLocalServiceImpl
 			counterLocalService.increment());
 
 		redirectEntry.setUuid(serviceContext.getUuid());
+		redirectEntry.setExternalReferenceCode(externalReferenceCode);
 		redirectEntry.setGroupId(groupId);
 		redirectEntry.setCompanyId(serviceContext.getCompanyId());
 		redirectEntry.setUserId(serviceContext.getUserId());
@@ -160,9 +161,10 @@ public class RedirectEntryLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public RedirectEntry addRedirectEntry(
-			long groupId, String destinationURL, Date expirationDate,
-			String groupBaseURL, boolean permanent, String sourceURL,
-			boolean updateChainedRedirectEntries, ServiceContext serviceContext)
+			String externalReferenceCode, long groupId, String destinationURL,
+			Date expirationDate, String groupBaseURL, boolean permanent,
+			String sourceURL, boolean updateChainedRedirectEntries,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		_checkDestinationURLMustNotBeEqualToSourceURL(
@@ -170,8 +172,8 @@ public class RedirectEntryLocalServiceImpl
 			_friendlyURLNormalizer.normalizeWithEncoding(sourceURL));
 
 		RedirectEntry redirectEntry = addRedirectEntry(
-			groupId, destinationURL, expirationDate, permanent, sourceURL,
-			RedirectEntryConstants.TYPE_ALIAS,
+			externalReferenceCode, groupId, destinationURL, expirationDate,
+			permanent, sourceURL, RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL, serviceContext);
 
 		_checkChainedRedirectEntries(groupBaseURL, redirectEntry);

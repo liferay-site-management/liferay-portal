@@ -65,6 +65,7 @@ public class RedirectEntryModelImpl
 
 	public static final Object[][] TABLE_COLUMNS = {
 		{"mvccVersion", Types.BIGINT}, {"uuid_", Types.VARCHAR},
+		{"externalReferenceCode", Types.VARCHAR},
 		{"redirectEntryId", Types.BIGINT}, {"groupId", Types.BIGINT},
 		{"companyId", Types.BIGINT}, {"userId", Types.BIGINT},
 		{"userName", Types.VARCHAR}, {"createDate", Types.TIMESTAMP},
@@ -81,6 +82,7 @@ public class RedirectEntryModelImpl
 	static {
 		TABLE_COLUMNS_MAP.put("mvccVersion", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("uuid_", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("externalReferenceCode", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("redirectEntryId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("groupId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("companyId", Types.BIGINT);
@@ -99,7 +101,7 @@ public class RedirectEntryModelImpl
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,priority INTEGER,sourceURL STRING null,type_ INTEGER,userAgent INTEGER)";
+		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,externalReferenceCode VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,priority INTEGER,sourceURL STRING null,type_ INTEGER,userAgent INTEGER)";
 
 	public static final String TABLE_SQL_DROP = "drop table RedirectEntry";
 
@@ -138,45 +140,51 @@ public class RedirectEntryModelImpl
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long GROUPID_COLUMN_BITMASK = 4L;
+	public static final long EXTERNALREFERENCECODE_COLUMN_BITMASK = 4L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long SOURCEURL_COLUMN_BITMASK = 8L;
+	public static final long GROUPID_COLUMN_BITMASK = 8L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long TYPE_COLUMN_BITMASK = 16L;
+	public static final long SOURCEURL_COLUMN_BITMASK = 16L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long USERAGENT_COLUMN_BITMASK = 32L;
+	public static final long TYPE_COLUMN_BITMASK = 32L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long UUID_COLUMN_BITMASK = 64L;
+	public static final long USERAGENT_COLUMN_BITMASK = 64L;
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
+	 */
+	@Deprecated
+	public static final long UUID_COLUMN_BITMASK = 128L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long PRIORITY_COLUMN_BITMASK = 128L;
+	public static final long PRIORITY_COLUMN_BITMASK = 256L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
 	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
-	public static final long REDIRECTENTRYID_COLUMN_BITMASK = 256L;
+	public static final long REDIRECTENTRYID_COLUMN_BITMASK = 512L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -292,6 +300,9 @@ public class RedirectEntryModelImpl
 				"mvccVersion", RedirectEntry::getMvccVersion);
 			attributeGetterFunctions.put("uuid", RedirectEntry::getUuid);
 			attributeGetterFunctions.put(
+				"externalReferenceCode",
+				RedirectEntry::getExternalReferenceCode);
+			attributeGetterFunctions.put(
 				"redirectEntryId", RedirectEntry::getRedirectEntryId);
 			attributeGetterFunctions.put("groupId", RedirectEntry::getGroupId);
 			attributeGetterFunctions.put(
@@ -341,6 +352,10 @@ public class RedirectEntryModelImpl
 			attributeSetterBiConsumers.put(
 				"uuid",
 				(BiConsumer<RedirectEntry, String>)RedirectEntry::setUuid);
+			attributeSetterBiConsumers.put(
+				"externalReferenceCode",
+				(BiConsumer<RedirectEntry, String>)
+					RedirectEntry::setExternalReferenceCode);
 			attributeSetterBiConsumers.put(
 				"redirectEntryId",
 				(BiConsumer<RedirectEntry, Long>)
@@ -442,6 +457,35 @@ public class RedirectEntryModelImpl
 	@Deprecated
 	public String getOriginalUuid() {
 		return getColumnOriginalValue("uuid_");
+	}
+
+	@JSON
+	@Override
+	public String getExternalReferenceCode() {
+		if (_externalReferenceCode == null) {
+			return "";
+		}
+		else {
+			return _externalReferenceCode;
+		}
+	}
+
+	@Override
+	public void setExternalReferenceCode(String externalReferenceCode) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_externalReferenceCode = externalReferenceCode;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public String getOriginalExternalReferenceCode() {
+		return getColumnOriginalValue("externalReferenceCode");
 	}
 
 	@JSON
@@ -833,6 +877,7 @@ public class RedirectEntryModelImpl
 
 		redirectEntryImpl.setMvccVersion(getMvccVersion());
 		redirectEntryImpl.setUuid(getUuid());
+		redirectEntryImpl.setExternalReferenceCode(getExternalReferenceCode());
 		redirectEntryImpl.setRedirectEntryId(getRedirectEntryId());
 		redirectEntryImpl.setGroupId(getGroupId());
 		redirectEntryImpl.setCompanyId(getCompanyId());
@@ -861,6 +906,8 @@ public class RedirectEntryModelImpl
 		redirectEntryImpl.setMvccVersion(
 			this.<Long>getColumnOriginalValue("mvccVersion"));
 		redirectEntryImpl.setUuid(this.<String>getColumnOriginalValue("uuid_"));
+		redirectEntryImpl.setExternalReferenceCode(
+			this.<String>getColumnOriginalValue("externalReferenceCode"));
 		redirectEntryImpl.setRedirectEntryId(
 			this.<Long>getColumnOriginalValue("redirectEntryId"));
 		redirectEntryImpl.setGroupId(
@@ -997,6 +1044,18 @@ public class RedirectEntryModelImpl
 
 		if ((uuid != null) && (uuid.length() == 0)) {
 			redirectEntryCacheModel.uuid = null;
+		}
+
+		redirectEntryCacheModel.externalReferenceCode =
+			getExternalReferenceCode();
+
+		String externalReferenceCode =
+			redirectEntryCacheModel.externalReferenceCode;
+
+		if ((externalReferenceCode != null) &&
+			(externalReferenceCode.length() == 0)) {
+
+			redirectEntryCacheModel.externalReferenceCode = null;
 		}
 
 		redirectEntryCacheModel.redirectEntryId = getRedirectEntryId();
@@ -1139,6 +1198,7 @@ public class RedirectEntryModelImpl
 
 	private long _mvccVersion;
 	private String _uuid;
+	private String _externalReferenceCode;
 	private long _redirectEntryId;
 	private long _groupId;
 	private long _companyId;
@@ -1188,6 +1248,8 @@ public class RedirectEntryModelImpl
 
 		_columnOriginalValues.put("mvccVersion", _mvccVersion);
 		_columnOriginalValues.put("uuid_", _uuid);
+		_columnOriginalValues.put(
+			"externalReferenceCode", _externalReferenceCode);
 		_columnOriginalValues.put("redirectEntryId", _redirectEntryId);
 		_columnOriginalValues.put("groupId", _groupId);
 		_columnOriginalValues.put("companyId", _companyId);
@@ -1232,35 +1294,37 @@ public class RedirectEntryModelImpl
 
 		columnBitmasks.put("uuid_", 2L);
 
-		columnBitmasks.put("redirectEntryId", 4L);
+		columnBitmasks.put("externalReferenceCode", 4L);
 
-		columnBitmasks.put("groupId", 8L);
+		columnBitmasks.put("redirectEntryId", 8L);
 
-		columnBitmasks.put("companyId", 16L);
+		columnBitmasks.put("groupId", 16L);
 
-		columnBitmasks.put("userId", 32L);
+		columnBitmasks.put("companyId", 32L);
 
-		columnBitmasks.put("userName", 64L);
+		columnBitmasks.put("userId", 64L);
 
-		columnBitmasks.put("createDate", 128L);
+		columnBitmasks.put("userName", 128L);
 
-		columnBitmasks.put("modifiedDate", 256L);
+		columnBitmasks.put("createDate", 256L);
 
-		columnBitmasks.put("destinationURL", 512L);
+		columnBitmasks.put("modifiedDate", 512L);
 
-		columnBitmasks.put("expirationDate", 1024L);
+		columnBitmasks.put("destinationURL", 1024L);
 
-		columnBitmasks.put("lastOccurrenceDate", 2048L);
+		columnBitmasks.put("expirationDate", 2048L);
 
-		columnBitmasks.put("permanent_", 4096L);
+		columnBitmasks.put("lastOccurrenceDate", 4096L);
 
-		columnBitmasks.put("priority", 8192L);
+		columnBitmasks.put("permanent_", 8192L);
 
-		columnBitmasks.put("sourceURL", 16384L);
+		columnBitmasks.put("priority", 16384L);
 
-		columnBitmasks.put("type_", 32768L);
+		columnBitmasks.put("sourceURL", 32768L);
 
-		columnBitmasks.put("userAgent", 65536L);
+		columnBitmasks.put("type_", 65536L);
+
+		columnBitmasks.put("userAgent", 131072L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
@@ -1269,4 +1333,4 @@ public class RedirectEntryModelImpl
 	private RedirectEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:610971696
+// LIFERAY-SERVICE-BUILDER-HASH:2049015383

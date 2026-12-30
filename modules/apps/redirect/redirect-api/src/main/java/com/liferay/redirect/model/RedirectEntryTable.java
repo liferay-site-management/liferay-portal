@@ -27,6 +27,10 @@ public class RedirectEntryTable extends BaseTable<RedirectEntryTable> {
 		"mvccVersion", Long.class, Types.BIGINT, Column.FLAG_NULLITY);
 	public final Column<RedirectEntryTable, String> uuid = createColumn(
 		"uuid_", String.class, Types.VARCHAR, Column.FLAG_DEFAULT);
+	public final Column<RedirectEntryTable, String> externalReferenceCode =
+		createColumn(
+			"externalReferenceCode", String.class, Types.VARCHAR,
+			Column.FLAG_DEFAULT);
 	public final Column<RedirectEntryTable, Long> redirectEntryId =
 		createColumn(
 			"redirectEntryId", Long.class, Types.BIGINT, Column.FLAG_PRIMARY);
@@ -67,4 +71,4 @@ public class RedirectEntryTable extends BaseTable<RedirectEntryTable> {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1176384539
+// LIFERAY-SERVICE-BUILDER-HASH:824002257

@@ -717,8 +717,8 @@ public class FriendlyURLServletTest {
 		String sourceURL = RandomTestUtil.randomString();
 
 		_redirectEntryLocalService.addRedirectEntry(
-			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			sourceURL, RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), layout.getName(LocaleUtil.US), null,
+			false, sourceURL, RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -751,8 +751,9 @@ public class FriendlyURLServletTest {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		_redirectEntryLocalService.addRedirectEntry(
-			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			_layout.getName(LocaleUtil.US), RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), layout.getName(LocaleUtil.US), null,
+			false, _layout.getName(LocaleUtil.US),
+			RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -826,8 +827,8 @@ public class FriendlyURLServletTest {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		_redirectEntryLocalService.addRedirectEntry(
-			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			"TÉSTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), layout.getName(LocaleUtil.US), null,
+			false, "TÉSTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -849,8 +850,8 @@ public class FriendlyURLServletTest {
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
 
 		_redirectEntryLocalService.addRedirectEntry(
-			_group.getGroupId(), layout.getName(LocaleUtil.US), null, false,
-			"TESTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
+			null, _group.getGroupId(), layout.getName(LocaleUtil.US), null,
+			false, "TESTREDIRECT", RedirectEntryConstants.TYPE_ALIAS,
 			RedirectEntryConstants.USER_AGENT_ALL,
 			ServiceContextTestUtil.getServiceContext());
 
@@ -1741,8 +1742,8 @@ public class FriendlyURLServletTest {
 
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
-				_group.getGroupId(), "http://www.liferay.com", null, permanent,
-				sourceURL, RedirectEntryConstants.TYPE_ALIAS,
+				null, _group.getGroupId(), "http://www.liferay.com", null,
+				permanent, sourceURL, RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext());
 

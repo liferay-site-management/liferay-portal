@@ -71,7 +71,7 @@ public class EditRedirectEntryMVCActionCommand extends BaseMVCActionCommand {
 		try {
 			if (redirectEntryId == 0) {
 				_redirectEntryService.addRedirectEntry(
-					themeDisplay.getScopeGroupId(), destinationURL,
+					null, themeDisplay.getScopeGroupId(), destinationURL,
 					expirationDate, RedirectUtil.getGroupBaseURL(themeDisplay),
 					permanent, sourceURL, updateChainedRedirectEntries,
 					ServiceContextFactory.getInstance(

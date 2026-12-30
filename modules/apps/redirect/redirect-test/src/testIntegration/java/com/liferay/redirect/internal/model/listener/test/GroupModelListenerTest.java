@@ -45,15 +45,15 @@ public class GroupModelListenerTest {
 
 		RedirectEntry redirectEntry1 =
 			_redirectEntryLocalService.addRedirectEntry(
-				group.getGroupId(), RandomTestUtil.randomString(), null, false,
-				RandomTestUtil.randomString(),
+				null, group.getGroupId(), RandomTestUtil.randomString(), null,
+				false, RandomTestUtil.randomString(),
 				RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext());
 		RedirectEntry redirectEntry2 =
 			_redirectEntryLocalService.addRedirectEntry(
-				group.getGroupId(), RandomTestUtil.randomString(), null, false,
-				RandomTestUtil.randomString(),
+				null, group.getGroupId(), RandomTestUtil.randomString(), null,
+				false, RandomTestUtil.randomString(),
 				RedirectEntryConstants.TYPE_PATTERN,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext());

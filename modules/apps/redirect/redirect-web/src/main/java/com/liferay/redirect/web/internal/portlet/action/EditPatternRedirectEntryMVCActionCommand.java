@@ -61,7 +61,7 @@ public class EditPatternRedirectEntryMVCActionCommand
 		try {
 			if (redirectEntryId == 0) {
 				_redirectEntryService.addRedirectEntry(
-					themeDisplay.getScopeGroupId(), destinationURL,
+					null, themeDisplay.getScopeGroupId(), destinationURL,
 					expirationDate, permanent, sourceURL,
 					RedirectEntryConstants.TYPE_PATTERN, userAgent,
 					ServiceContextFactory.getInstance(

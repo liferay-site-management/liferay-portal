@@ -68,12 +68,14 @@ public class RedirectEntryCacheModel
 
 	@Override
 	public String toString() {
-		StringBundler sb = new StringBundler(35);
+		StringBundler sb = new StringBundler(37);
 
 		sb.append("{mvccVersion=");
 		sb.append(mvccVersion);
 		sb.append(", uuid=");
 		sb.append(uuid);
+		sb.append(", externalReferenceCode=");
+		sb.append(externalReferenceCode);
 		sb.append(", redirectEntryId=");
 		sb.append(redirectEntryId);
 		sb.append(", groupId=");
@@ -120,6 +122,13 @@ public class RedirectEntryCacheModel
 		}
 		else {
 			redirectEntryImpl.setUuid(uuid);
+		}
+
+		if (externalReferenceCode == null) {
+			redirectEntryImpl.setExternalReferenceCode("");
+		}
+		else {
+			redirectEntryImpl.setExternalReferenceCode(externalReferenceCode);
 		}
 
 		redirectEntryImpl.setRedirectEntryId(redirectEntryId);
@@ -192,6 +201,7 @@ public class RedirectEntryCacheModel
 	public void readExternal(ObjectInput objectInput) throws IOException {
 		mvccVersion = objectInput.readLong();
 		uuid = objectInput.readUTF();
+		externalReferenceCode = objectInput.readUTF();
 
 		redirectEntryId = objectInput.readLong();
 
@@ -226,6 +236,13 @@ public class RedirectEntryCacheModel
 		}
 		else {
 			objectOutput.writeUTF(uuid);
+		}
+
+		if (externalReferenceCode == null) {
+			objectOutput.writeUTF("");
+		}
+		else {
+			objectOutput.writeUTF(externalReferenceCode);
 		}
 
 		objectOutput.writeLong(redirectEntryId);
@@ -274,6 +291,7 @@ public class RedirectEntryCacheModel
 
 	public long mvccVersion;
 	public String uuid;
+	public String externalReferenceCode;
 	public long redirectEntryId;
 	public long groupId;
 	public long companyId;
@@ -291,4 +309,4 @@ public class RedirectEntryCacheModel
 	public int userAgent;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:992619045
+// LIFERAY-SERVICE-BUILDER-HASH:-1267132469

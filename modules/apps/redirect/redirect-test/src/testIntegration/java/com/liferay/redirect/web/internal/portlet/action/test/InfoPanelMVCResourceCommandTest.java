@@ -66,7 +66,7 @@ public class InfoPanelMVCResourceCommandTest {
 	public void testDoServeResource() throws Exception {
 		RedirectEntry redirectEntry =
 			_redirectEntryLocalService.addRedirectEntry(
-				_group2.getGroupId(), "destinationURL", null, false,
+				null, _group2.getGroupId(), "destinationURL", null, false,
 				"sourceURL", RedirectEntryConstants.TYPE_ALIAS,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext(_group2.getGroupId()));
